@@ -1,0 +1,45 @@
+# Digitalni blizanci studenata: dnevnik projekta
+
+Dec 2, 2026 · @Marko
+
+## O projektu
+
+**SOTIS · Projekat 2.** Digitalni blizanac studenta je neuronska mreža koja rešava test kao student sa zadatim, nesavršenim znanjem.
+
+## Nedelja 0 · Pregled literature
+
+Urađen je pregled literature o teoriji prostora znanja, modelima šuma u odgovorima (BLIM) i simuliranim učenicima. Istražena su tri načina gradnje prostora znanja: od eksperata, preko veština i iz podataka. Prvi predlog je bio sopstveni domen veština, ali je dogovoreno da se uzme prostor znanja iz literature, uz pravi dataset za poređenje.
+
+Dokument: `Pregled literature – Digitalni blizanci studenata.pdf`
+
+## Nedelja 1 · Izbor FrcSub-a
+
+Kao polazni domen izabran je FrcSub, Tatsuokin test oduzimanja razlomaka sa Q-matricom veština i odgovorima pravih učenika. Opisani su poreklo podataka, ključni radovi i osnovne statistike. Uočeno je da je test neravnomeran: jedna veština se traži u skoro svim zadacima, a neke samo u par njih.
+
+Notebook: `01_frcsub_overview.ipynb` · Dokument: `FrcSub: prostor znanja i dataset za digitalne blizance.pdf`
+
+## Nedelja 2 · Prvi prostor znanja nad zadacima
+
+Iz Q-matrice je izveden prvi prostor znanja, u kom su stanja skupovi zadataka koje učenik može da reši, i nacrtan je njegov Haseov dijagram. Na podacima je fitovan DINA model i postavljen plan poređenja blizanaca sa realnim učenicima. Pokazalo se da ovakav prostor ne govori ništa o preduslovima među veštinama, pa je sledeći korak bio prostor nad veštinama.
+
+Notebook: `02_frcsub_knowledge_states.ipynb`
+
+## Nedelja 3 · Prostor nad veštinama iz podataka
+
+Preduslovi među veštinama traženi su iz odgovora učenika: DINA model procenjuje koje veštine učenik ima, a IITA iz toga izvodi graf preduslova. Isprobano je više varijanti, od kojih je najsmisleniji bio hibrid sa oduzimanjem brojilaca kao osnovnom veštinom. Analiza je pokazala da FrcSub test slabo razdvaja veštine, pa podaci malo govore o stvarnom redosledu učenja.
+
+Notebook: `03_frcsub_skill_space.ipynb` · Dokument: `Hijerarhija veština za FrcSub: postupak, dileme i ograničenja.pdf`
+
+## Nedelja 4 · Ekspertski prostor znanja
+
+Prostor znanja je izgrađen ekspertski, na osnovu literature o učenju razlomaka i tipičnim greškama učenika. Za svaku veštinu definisani su preduslovi, primeri i karakteristične greške, a stanja i putanje učenja generisani su automatski. Napravljeni su katalog grešaka i plan za generisanje dataseta, treniranje blizanaca i evaluaciju.
+
+Notebook: `04_frcsub_expert_knowledge_space.ipynb` · Dokument: `Ekspertski_prostor_znanja.pdf`
+
+## Sledeći koraci
+
+1. Generator odgovora i katalog grešaka, provereni na primerima iz ekspertskog dokumenta.
+2. Dijagnostički test i oracle evaluacija, pre treniranja mreža.
+3. Dataset po stanjima i treniranje mreže.
+4. Evaluacija: odgovori po stanju, zatim struktura (IITA), pa poređenje sa realnim FrcSub podacima.
+5. Isti postupak na druga dva domena (oduzimanje celih brojeva, verovatnoća).
