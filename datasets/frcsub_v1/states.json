@@ -1,0 +1,600 @@
+{
+  "skills": [
+    {
+      "id": "V1",
+      "code_name": "convert_whole",
+      "name": "Pretvaranje celog broja u razlomak"
+    },
+    {
+      "id": "V2",
+      "code_name": "separate_whole",
+      "name": "Razdvajanje celog i razlomačkog dela"
+    },
+    {
+      "id": "V3",
+      "code_name": "simplify_before",
+      "name": "Skraćivanje pre oduzimanja"
+    },
+    {
+      "id": "V4",
+      "code_name": "common_denominator",
+      "name": "Zajednički imenilac"
+    },
+    {
+      "id": "V5",
+      "code_name": "borrow_whole",
+      "name": "Pozajmljivanje iz celog dela"
+    },
+    {
+      "id": "V6",
+      "code_name": "borrow_column",
+      "name": "Pozajmljivanje između cifara"
+    },
+    {
+      "id": "V7",
+      "code_name": "subtract_numerators",
+      "name": "Oduzimanje brojilaca"
+    },
+    {
+      "id": "V8",
+      "code_name": "reduce_result",
+      "name": "Svođenje rezultata na najprostiji oblik"
+    }
+  ],
+  "difficulty_order": [
+    "V7",
+    "V2",
+    "V1",
+    "V6",
+    "V5",
+    "V8",
+    "V3",
+    "V4"
+  ],
+  "max_rank_gap": 3,
+  "prerequisites": [
+    [
+      "V7",
+      "V6"
+    ],
+    [
+      "V1",
+      "V5"
+    ],
+    [
+      "V2",
+      "V5"
+    ],
+    [
+      "V1",
+      "V8"
+    ],
+    [
+      "V7",
+      "V3"
+    ],
+    [
+      "V8",
+      "V3"
+    ],
+    [
+      "V8",
+      "V4"
+    ]
+  ],
+  "states": [
+    {
+      "id": "s0",
+      "skills": []
+    },
+    {
+      "id": "s1",
+      "skills": [
+        "V1"
+      ]
+    },
+    {
+      "id": "s2",
+      "skills": [
+        "V2"
+      ]
+    },
+    {
+      "id": "s7",
+      "skills": [
+        "V7"
+      ]
+    },
+    {
+      "id": "s12",
+      "skills": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "id": "s17",
+      "skills": [
+        "V1",
+        "V7"
+      ]
+    },
+    {
+      "id": "s27",
+      "skills": [
+        "V2",
+        "V7"
+      ]
+    },
+    {
+      "id": "s67",
+      "skills": [
+        "V6",
+        "V7"
+      ]
+    },
+    {
+      "id": "s127",
+      "skills": [
+        "V1",
+        "V2",
+        "V7"
+      ]
+    },
+    {
+      "id": "s167",
+      "skills": [
+        "V1",
+        "V6",
+        "V7"
+      ]
+    },
+    {
+      "id": "s267",
+      "skills": [
+        "V2",
+        "V6",
+        "V7"
+      ]
+    },
+    {
+      "id": "s1257",
+      "skills": [
+        "V1",
+        "V2",
+        "V5",
+        "V7"
+      ]
+    },
+    {
+      "id": "s1267",
+      "skills": [
+        "V1",
+        "V2",
+        "V6",
+        "V7"
+      ]
+    },
+    {
+      "id": "s1278",
+      "skills": [
+        "V1",
+        "V2",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s12378",
+      "skills": [
+        "V1",
+        "V2",
+        "V3",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s12567",
+      "skills": [
+        "V1",
+        "V2",
+        "V5",
+        "V6",
+        "V7"
+      ]
+    },
+    {
+      "id": "s12578",
+      "skills": [
+        "V1",
+        "V2",
+        "V5",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s12678",
+      "skills": [
+        "V1",
+        "V2",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s123578",
+      "skills": [
+        "V1",
+        "V2",
+        "V3",
+        "V5",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s123678",
+      "skills": [
+        "V1",
+        "V2",
+        "V3",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s124678",
+      "skills": [
+        "V1",
+        "V2",
+        "V4",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s125678",
+      "skills": [
+        "V1",
+        "V2",
+        "V5",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s1234678",
+      "skills": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s1235678",
+      "skills": [
+        "V1",
+        "V2",
+        "V3",
+        "V5",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s1245678",
+      "skills": [
+        "V1",
+        "V2",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    },
+    {
+      "id": "s12345678",
+      "skills": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "s0",
+      "to": "s7",
+      "skill": "V7"
+    },
+    {
+      "from": "s0",
+      "to": "s2",
+      "skill": "V2"
+    },
+    {
+      "from": "s0",
+      "to": "s1",
+      "skill": "V1"
+    },
+    {
+      "from": "s7",
+      "to": "s27",
+      "skill": "V2"
+    },
+    {
+      "from": "s7",
+      "to": "s17",
+      "skill": "V1"
+    },
+    {
+      "from": "s7",
+      "to": "s67",
+      "skill": "V6"
+    },
+    {
+      "from": "s2",
+      "to": "s27",
+      "skill": "V7"
+    },
+    {
+      "from": "s2",
+      "to": "s12",
+      "skill": "V1"
+    },
+    {
+      "from": "s1",
+      "to": "s17",
+      "skill": "V7"
+    },
+    {
+      "from": "s1",
+      "to": "s12",
+      "skill": "V2"
+    },
+    {
+      "from": "s27",
+      "to": "s127",
+      "skill": "V1"
+    },
+    {
+      "from": "s27",
+      "to": "s267",
+      "skill": "V6"
+    },
+    {
+      "from": "s17",
+      "to": "s127",
+      "skill": "V2"
+    },
+    {
+      "from": "s17",
+      "to": "s167",
+      "skill": "V6"
+    },
+    {
+      "from": "s67",
+      "to": "s267",
+      "skill": "V2"
+    },
+    {
+      "from": "s67",
+      "to": "s167",
+      "skill": "V1"
+    },
+    {
+      "from": "s12",
+      "to": "s127",
+      "skill": "V7"
+    },
+    {
+      "from": "s127",
+      "to": "s1267",
+      "skill": "V6"
+    },
+    {
+      "from": "s127",
+      "to": "s1257",
+      "skill": "V5"
+    },
+    {
+      "from": "s127",
+      "to": "s1278",
+      "skill": "V8"
+    },
+    {
+      "from": "s267",
+      "to": "s1267",
+      "skill": "V1"
+    },
+    {
+      "from": "s167",
+      "to": "s1267",
+      "skill": "V2"
+    },
+    {
+      "from": "s1267",
+      "to": "s12567",
+      "skill": "V5"
+    },
+    {
+      "from": "s1267",
+      "to": "s12678",
+      "skill": "V8"
+    },
+    {
+      "from": "s1257",
+      "to": "s12567",
+      "skill": "V6"
+    },
+    {
+      "from": "s1257",
+      "to": "s12578",
+      "skill": "V8"
+    },
+    {
+      "from": "s1278",
+      "to": "s12678",
+      "skill": "V6"
+    },
+    {
+      "from": "s1278",
+      "to": "s12578",
+      "skill": "V5"
+    },
+    {
+      "from": "s1278",
+      "to": "s12378",
+      "skill": "V3"
+    },
+    {
+      "from": "s12567",
+      "to": "s125678",
+      "skill": "V8"
+    },
+    {
+      "from": "s12678",
+      "to": "s125678",
+      "skill": "V5"
+    },
+    {
+      "from": "s12678",
+      "to": "s123678",
+      "skill": "V3"
+    },
+    {
+      "from": "s12678",
+      "to": "s124678",
+      "skill": "V4"
+    },
+    {
+      "from": "s12578",
+      "to": "s125678",
+      "skill": "V6"
+    },
+    {
+      "from": "s12578",
+      "to": "s123578",
+      "skill": "V3"
+    },
+    {
+      "from": "s12378",
+      "to": "s123678",
+      "skill": "V6"
+    },
+    {
+      "from": "s12378",
+      "to": "s123578",
+      "skill": "V5"
+    },
+    {
+      "from": "s125678",
+      "to": "s1235678",
+      "skill": "V3"
+    },
+    {
+      "from": "s125678",
+      "to": "s1245678",
+      "skill": "V4"
+    },
+    {
+      "from": "s123678",
+      "to": "s1235678",
+      "skill": "V5"
+    },
+    {
+      "from": "s123678",
+      "to": "s1234678",
+      "skill": "V4"
+    },
+    {
+      "from": "s124678",
+      "to": "s1245678",
+      "skill": "V5"
+    },
+    {
+      "from": "s124678",
+      "to": "s1234678",
+      "skill": "V3"
+    },
+    {
+      "from": "s123578",
+      "to": "s1235678",
+      "skill": "V6"
+    },
+    {
+      "from": "s1235678",
+      "to": "s12345678",
+      "skill": "V4"
+    },
+    {
+      "from": "s1245678",
+      "to": "s12345678",
+      "skill": "V3"
+    },
+    {
+      "from": "s1234678",
+      "to": "s12345678",
+      "skill": "V5"
+    }
+  ],
+  "target_implications": [
+    [
+      "V1",
+      "V5"
+    ],
+    [
+      "V1",
+      "V8"
+    ],
+    [
+      "V2",
+      "V5"
+    ],
+    [
+      "V2",
+      "V8"
+    ],
+    [
+      "V6",
+      "V4"
+    ],
+    [
+      "V7",
+      "V5"
+    ],
+    [
+      "V7",
+      "V6"
+    ],
+    [
+      "V7",
+      "V8"
+    ],
+    [
+      "V8",
+      "V3"
+    ],
+    [
+      "V8",
+      "V4"
+    ]
+  ]
+}

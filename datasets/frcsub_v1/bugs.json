@@ -1,0 +1,146 @@
+[
+  {
+    "id": "V1_whole_over_denominator",
+    "skill": "V1",
+    "description": "ceo broj upisuje u brojilac, bez množenja imeniocem",
+    "example": "2 − 1/3 → 2/3 − 1/3 = 1/3",
+    "condition": "od celog broja se oduzima razlomak",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V2_ignore_whole",
+    "skill": "V2",
+    "description": "zanemaruje cele delove i oduzima samo razlomke",
+    "example": "3 7/8 − 2 → 7/8",
+    "condition": "bar jedan broj je mešoviti i celi delovi su različiti",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V2_ignore_fraction",
+    "skill": "V2",
+    "description": "zanemaruje razlomačke delove i oduzima samo cele",
+    "example": "3 7/8 − 2 → 1",
+    "condition": "bar jedan broj je mešoviti i razlomački delovi su različiti",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V3_skip_simplify",
+    "skill": "V3",
+    "description": "preskače skraćivanje pre oduzimanja",
+    "example": "6/8 − 1/4: u međukoraku ostaje 6/8",
+    "condition": "umanjeni razlomak može da se skrati na imenilac umanjioca",
+    "source": "Ekspertski prostor znanja, katalog grešaka; DeCarlo 2011",
+    "weight": 1.0
+  },
+  {
+    "id": "V3_numerator_only",
+    "skill": "V3",
+    "description": "pri skraćivanju deli samo brojilac",
+    "example": "6/8 − 1/4 → 3/8 − 1/4 = 1/8",
+    "condition": "umanjeni razlomak može da se skrati na imenilac umanjioca",
+    "source": "Ekspertski prostor znanja, katalog grešaka",
+    "weight": 1.0
+  },
+  {
+    "id": "V4_subtract_denominators",
+    "skill": "V4",
+    "description": "oduzima i imenioce",
+    "example": "3/4 − 1/8 → 2/(−4) = −1/2",
+    "condition": "različiti imenioci u oduzimanju",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V4_larger_denominator",
+    "skill": "V4",
+    "description": "uzima veći imenilac, a brojioce ne menja",
+    "example": "3/4 − 1/8 → 3/8 − 1/8 = 2/8",
+    "condition": "različiti imenioci",
+    "source": "Ekspertski prostor znanja, katalog grešaka; A Holistic Investigation of Fraction Learning 2024",
+    "weight": 1.0
+  },
+  {
+    "id": "V4_denominator_without_numerator",
+    "skill": "V4",
+    "description": "menja imenilac u zajednički, bez promene brojioca",
+    "example": "3/4 → 3/8",
+    "condition": "različiti imenioci",
+    "source": "Ekspertski prostor znanja, katalog grešaka; A Holistic Investigation of Fraction Learning 2024",
+    "weight": 1.0
+  },
+  {
+    "id": "V5_no_whole_decrement",
+    "skill": "V5",
+    "description": "pozajmi celinu, ali ne umanji ceo deo",
+    "example": "3 2/5 − 4/5 → 3 3/5",
+    "condition": "razlomački deo umanjenog je manji od razlomačkog dela umanjioca",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V5_add_ten",
+    "skill": "V5",
+    "description": "pri pozajmljivanju dodaje 10 umesto imenioca",
+    "example": "3 2/5 − 4/5 → 2 12/5 − 4/5 = 2 8/5",
+    "condition": "potrebno pozajmljivanje i imenilac nije 10",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V5_smaller_from_larger",
+    "skill": "V5",
+    "description": "umesto pozajmljivanja oduzima manji brojilac od većeg",
+    "example": "3 2/5 − 4/5 → 3 2/5",
+    "condition": "potrebno pozajmljivanje u oduzimanju",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Brown i VanLehn 1980",
+    "weight": 1.0
+  },
+  {
+    "id": "V6_no_column_borrow",
+    "skill": "V6",
+    "description": "ne pozajmljuje između cifara, u svakoj koloni oduzima manju cifru od veće",
+    "example": "32/37 − 17/37 → 25/37",
+    "condition": "pri oduzimanju brojilaca potrebna je pozajmica između cifara",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Brown i VanLehn 1980; Errors in Children's Subtraction 1981",
+    "weight": 1.0
+  },
+  {
+    "id": "V7_add_instead",
+    "skill": "V7",
+    "description": "sabira brojioce umesto da ih oduzima",
+    "example": "6/7 − 4/7 → 10/7",
+    "condition": "oduzimanje brojilaca",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V8_leave_unreduced",
+    "skill": "V8",
+    "description": "ostavlja rezultat neskraćen",
+    "example": "5/8 − 1/8 → 4/8",
+    "condition": "rezultat nije u najprostijem obliku",
+    "source": "Ekspertski prostor znanja, katalog grešaka; Tatsuoka 1984",
+    "weight": 1.0
+  },
+  {
+    "id": "V8_reduce_numerator_only",
+    "skill": "V8",
+    "description": "skraćuje samo brojilac",
+    "example": "4/8 → 2/8",
+    "condition": "rezultat je skrativ",
+    "source": "Ekspertski prostor znanja, katalog grešaka",
+    "weight": 1.0
+  },
+  {
+    "id": "fallback_skip",
+    "skill": "*",
+    "description": "preskače korak za koji nema veštinu",
+    "example": "korak se ne izvršava, račun ide dalje",
+    "condition": "nijedna greška veštine nije primenljiva na zadatak",
+    "source": "rezervno pravilo",
+    "weight": 1.0
+  }
+]

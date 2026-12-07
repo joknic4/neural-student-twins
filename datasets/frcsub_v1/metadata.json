@@ -1,0 +1,76 @@
+{
+  "name": "frcsub_v1",
+  "seed": 2026,
+  "diagnostic_seed": 1984,
+  "git_commit": "498a53426ae366cf2653b13323016da0dc00b8d9",
+  "git_uncommitted_changes": true,
+  "created": "2026-12-07T21:43:49",
+  "config": {
+    "name": "frcsub_v1",
+    "seed": 2026,
+    "diagnostic_seed": 1984,
+    "students_per_state": 200,
+    "tasks_per_student": 40,
+    "test_tasks_per_student": 12,
+    "tasks_per_family": 200,
+    "test_fraction": 0.15,
+    "diagnostic_per_skill": 4,
+    "strategy": "B",
+    "answer_forms": [
+      "mixed",
+      "improper"
+    ],
+    "bug_weights": "uniform",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ],
+      "f2_numerators": [
+        10,
+        98
+      ],
+      "f2_denominator_max": 99
+    },
+    "noise": {
+      "type": "none",
+      "slip": 0.0,
+      "consistency": 1.0,
+      "omit": 0.0
+    },
+    "paths": {
+      "frcsub_items": "data/items_and_skills.md",
+      "frcsub_qmatrix": "data/frcsub_qmatrix.csv",
+      "output": "datasets"
+    }
+  },
+  "rows": {
+    "tasks": 1771,
+    "students": 5200,
+    "responses": 540800
+  },
+  "tasks_by_split": {
+    "diagnostic": 32,
+    "frcsub": 20,
+    "test": 258,
+    "train": 1461
+  },
+  "responses_by_split": {
+    "diagnostic": 166400,
+    "frcsub": 104000,
+    "test": 62400,
+    "train": 208000
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.1",
+    "pandas": "3.0.3",
+    "pyarrow": "26.0.1",
+    "networkx": "3.7",
+    "pyyaml": "6.0.3"
+  }
+}

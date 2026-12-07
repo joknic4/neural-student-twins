@@ -36,10 +36,15 @@ Prostor znanja je izgrađen ekspertski, na osnovu literature o učenju razlomaka
 
 Notebook: `04_frcsub_expert_knowledge_space.ipynb` · Dokument: `Ekspertski_prostor_znanja.pdf`
 
+## Nedelja 5 · Generator zadataka i dataset blizanaca
+
+Napravljen je generator zadataka i dataset odgovora simuliranih učenika za svih 26 stanja ekspertskog prostora. Zadaci nastaju iz 12 familija, a tačan odgovor, Q-red i odgovor učenika računa rešavač sa pravilima, korak po korak, uz katalog od 15 tipičnih grešaka iz literature. Dataset ima 1771 zadatak, 5200 učenika i 540 800 odgovora, svaki sa tragom rešavanja. Napravljeni su i dijagnostički test (32 zadatka) i provera na 20 originalnih FrcSub zadataka. Sve provere prolaze, a IITA nad dijagnostičkim testom vraća tačno Haseov dijagram ekspertskog prostora.
+
+Kod: `src/twins/` · Notebookovi: `05_frcsub_dataset_build.ipynb`, `06_frcsub_dataset_showcase.ipynb` · Dataset: `datasets/frcsub_v1/` · Dokument: `Generator_zadataka_i_dataset_blizanaca.pdf`
+
 ## Sledeći koraci
 
-1. Generator odgovora i katalog grešaka, provereni na primerima iz ekspertskog dokumenta.
-2. Dijagnostički test i oracle evaluacija, pre treniranja mreža.
-3. Dataset po stanjima i treniranje mreže.
-4. Evaluacija: odgovori po stanju, zatim struktura (IITA), pa poređenje sa realnim FrcSub podacima.
-5. Isti postupak na druga dva domena (oduzimanje celih brojeva, verovatnoća).
+1. Treniranje neuronskih mreža (blizanaca) na trening delu dataseta.
+2. Evaluacija na test zadacima i dijagnostičkom testu: odgovori po stanju, zatim struktura (IITA).
+3. Poređenje sa realnim FrcSub podacima i uključivanje šuma (v2).
+4. Isti postupak na druga dva domena (oduzimanje celih brojeva, verovatnoća).
