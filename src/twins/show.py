@@ -15,7 +15,7 @@ from .bugs import BUGS, CATALOG, FALLBACK
 from .families import FAMILIES
 from .fraction import to_text
 from .skills import (DIFFICULTY_RANK, PREREQUISITES, SKILL_IDS, SKILL_NAMES, SKILLS, STATE_GRAPH,
-                     STATE_IDS, STATE_SKILLS, format_skills, skills_of)
+                     STATE_IDS, STATE_SKILLS, TRANSITIONS, format_skills, skills_of)
 from .solver import STEP_LABELS, solve
 
 INK = "#191919"
@@ -159,16 +159,52 @@ def draw_state_graph():
 # ---------------------------------------------------------------- 2. familije
 
 def family_table(tasks_df):
+    """Familije: izvor, primer, struktura, Q-red, razlog uključivanja i broj zadataka."""
     counts = tasks_df.groupby(["family", "split"]).size().unstack(fill_value=0)
+
+    def skills_text(group):
+        return ", ".join(sorted(group, key=SKILLS.index)) if group else "-"
+
     rows = []
     for f in FAMILIES:
-        target = sorted(f.target, key=SKILLS.index)
+        q = skills_text(f.target)
+        if f.q_frcsub is not None and f.q_frcsub != f.target:
+            q += f" (FrcSub: {skills_text(f.q_frcsub)})"
         rows.append({
-            "familija": f.id, "opis": f.description, "primer": f.example, "uslov": f.condition,
-            "ciljane veštine": ", ".join(target) + (f" ({', '.join(sorted(f.optional))} po potrebi)"
-                                                   if f.optional else ""),
-            "trening": int(counts.loc[f.id].get("train", 0)), "test": int(counts.loc[f.id].get("test", 0)),
-            "izvor": f.source,
+            "familija": f.id, "izvor": ", ".join(f.sources) or "dopunska",
+            "primer": f.example, "struktura / uslov": f.condition, "Q": q,
+            "razlog uključivanja": f.reason,
+            "trening": int(counts.loc[f.id].get("train", 0)),
+            "test": int(counts.loc[f.id].get("test", 0)),
+        })
+    return pd.DataFrame(rows)
+
+
+def transition_coverage_table():
+    """Prelaz u grafu stanja i familije koje ga pokrivaju."""
+    from .checks import transition_coverage
+    table = transition_coverage()
+    names = {s: state_label(s) for s in STATE_IDS}
+    table["prelaz"] = [" → ".join(names[x] for x in p.split(" → ")) for p in table["prelaz"]]
+    fs_only = transition_coverage([f for f in FAMILIES if f.id.startswith("FS")])
+    table["samo FS"] = ["da" if x else "ne" for x in fs_only["pokriven"]]
+    return table[["prelaz", "nova veština", "familije", "samo FS"]]
+
+
+def separation_table():
+    """Pokrivenost prelaza i razdvajanje stanja: samo FS familije naspram svih 18."""
+    from .checks import state_separation, transition_coverage
+    fs = [f for f in FAMILIES if f.id.startswith("FS")]
+    rows = []
+    for label, group in (("samo FS01–FS15", fs), ("svih 18 (FS + DP)", FAMILIES)):
+        count, same = state_separation(group)
+        covered = int(transition_coverage(group)["pokriven"].sum())
+        rows.append({
+            "skup familija": label, "broj familija": len(group),
+            "pokriveni prelazi": f"{covered}/{len(TRANSITIONS)}",
+            "razdvojena stanja": f"{count}/{len(STATE_IDS)}",
+            "stanja koja se ne razlikuju": "; ".join(
+                " = ".join(state_label(x) for x in ids) for ids in same) or "nema",
         })
     return pd.DataFrame(rows)
 
@@ -261,7 +297,7 @@ def one_task_all_states(task_id, tasks_df, students_df, responses_df):
 
 # ---------------------------------------------------------------- 7. test jednog učenika
 
-def print_test(student_id, tasks_df, students_df, responses_df, split="train", limit=12):
+def print_test(student_id, tasks_df, students_df, responses_df, split="train", limit=18):
     """Zadaci jednog učenika kao papirni test: zaglavlje, zadatak, odgovor, ocena, objašnjenje."""
     student = students_df.set_index("student_id").loc[student_id]
     skills = skills_of(student["state_id"])
@@ -543,3 +579,136 @@ def write_viewer(dataset_dir, tasks_df, students_df, responses_df):
     path = Path(dataset_dir) / "viewer.html"
     path.write_text(VIEWER_TEMPLATE.replace("__DATA__", payload), encoding="utf-8")
     return path
+
+
+# ---------------------------------------------------------------- 11. format čuvanja
+
+def dataset_overview(tasks_df, students_df, responses_df):
+    """Osnovni brojevi dataseta: stanja, učenici, familije i zadaci."""
+    per_state = int(students_df["state_id"].value_counts().iloc[0])
+    family_tasks = int(tasks_df["split"].isin(["train", "test"]).sum())
+    diagnostic = int((tasks_df["split"] == "diagnostic").sum())
+    per_skill = diagnostic // len(SKILLS)
+    fs = [f.id for f in FAMILIES if f.id.startswith("FS")]
+    dp = [f.id for f in FAMILIES if f.id.startswith("DP")]
+    return pd.DataFrame({
+        "": ["stanja znanja", "učenika", "familija zadataka", "zadataka iz familija",
+             "dijagnostičkih zadataka"],
+        "broj": [f"{len(STATE_IDS)}", f"{len(students_df)} ({per_state} po stanju)",
+                 f"{len(FAMILIES)} ({fs[0]}–{fs[-1]} i {dp[0]}–{dp[-1]})", f"{family_tasks}",
+                 f"{diagnostic} (po {per_skill} za svaku veštinu)"],
+    })
+
+
+def _card(title, subtitle, rows):
+    def value_cell(v):
+        # Lista (npr. izabrane greške) ide u više redova da ne izlazi van strane.
+        if isinstance(v, list):
+            return "<td>" + "<br>".join(f"<b>{html.escape(x)}</b>" for x in v) + "</td>"
+        text = str(v)
+        cls = ' class="short"' if len(text) <= 24 else ""
+        return f"<td{cls}><b>{html.escape(text)}</b></td>"
+
+    body = "".join(
+        f'<tr><td class="short"><code>{html.escape(k)}</code></td>'
+        f'{value_cell(v)}<td>{html.escape(note)}</td></tr>'
+        for k, v, note in rows)
+    return (f'<div class="card"><div class="card-title">{html.escape(title)}</div>'
+            f'<div class="muted">{html.escape(subtitle)}</div>'
+            f'<table><thead><tr><th>kolona</th><th>vrednost</th><th>značenje</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
+
+
+STORAGE_CSS = """
+<style>
+.twins table.schema {border-collapse: separate; margin: 6px 0 14px 0;}
+.twins table.schema td {border: none !important; padding: 0 6px; vertical-align: middle;}
+.twins .box {border: 1.5px solid #257de0; border-radius: 6px; padding: 8px 12px;
+             background: #f3f7fd !important; color: #191919 !important; font-size: 12px;
+             white-space: nowrap;}
+.twins .box b {font-family: Menlo, monospace; font-size: 12px;}
+.twins .link {color: #555555 !important; font-size: 12px; text-align: center; white-space: nowrap;}
+.twins .card {border: 1px solid #c9d1d9; border-radius: 6px; padding: 8px 12px;
+              margin: 0 0 12px 0; break-inside: avoid; page-break-inside: avoid;}
+.twins .card-title {font-family: Menlo, monospace; font-weight: bold; font-size: 13px;}
+.twins code {background: #f6f8fa !important; color: #191919 !important; padding: 0 3px;}
+</style>
+"""
+
+
+def storage_view(tasks_df, students_df, responses_df, state_id="s27", family="FS08"):
+    """Kako se čuvaju podaci: tri tabele, veze među njima i po jedan pravi red iz svake."""
+    student = students_df[students_df["state_id"] == state_id].iloc[0]
+    family_ids = set(tasks_df.loc[tasks_df["family"] == family, "task_id"])
+    response = responses_df[(responses_df["student_id"] == student["student_id"])
+                            & responses_df["task_id"].isin(family_ids)].iloc[0]
+    task = tasks_df.set_index("task_id").loc[response["task_id"]]
+    skills = skills_of(state_id)
+    choice = json.loads(student["bug_choice"])
+    q = [v for v in SKILLS if task[f"q_{v}"]]
+    n_t, n_s, n_r = len(tasks_df), len(students_df), len(responses_df)
+
+    schema = (
+        '<table class="schema"><tr>'
+        f'<td><div class="box"><b>students.parquet</b><br>jedan red = jedan učenik<br>'
+        f'{n_s} redova</div></td>'
+        '<td class="link">student_id<br>&larr;</td>'
+        f'<td><div class="box"><b>responses.parquet</b><br>jedan red = jedan odgovor<br>'
+        f'{n_r} redova</div></td>'
+        '<td class="link">task_id<br>&rarr;</td>'
+        f'<td><div class="box"><b>tasks.parquet</b><br>jedan red = jedan zadatak<br>'
+        f'{n_t} redova</div></td>'
+        '</tr></table>')
+
+    task_card = _card("tasks.parquet", "jedan zadatak", [
+        ("task_id", response["task_id"], "oznaka zadatka"),
+        ("family / kind / split", f"{task['family']} / {task['kind']} / {task['split']}",
+         "familija, vrsta zadatka, skup"),
+        ("w1 n1 d1", f"{task['w1']} {task['n1']} {task['d1']}", "prvi broj (ceo deo, brojilac, imenilac)"),
+        ("w2 n2 d2", f"{task['w2']} {task['n2']} {task['d2']}", "drugi broj"),
+        ("text", task["text"], "tekst zadatka"),
+        ("correct", task["correct"], "tačan odgovor"),
+        ("q_V1 … q_V8", " ".join(str(int(task[f"q_{v}"])) for v in SKILLS),
+         "Q-red: traži " + ", ".join(q)),
+    ])
+    student_card = _card("students.parquet", "jedan simulirani učenik", [
+        ("student_id", student["student_id"], "oznaka učenika"),
+        ("state_id", state_id, "stanje znanja " + format_skills(skills)),
+        ("V1 … V8", " ".join(str(int(student[v])) for v in SKILLS), "veštine koje ima (1) i nema (0)"),
+        ("bug_choice", [f"{v}: {b}" for v, b in choice.items()],
+         "za svaku veštinu koja fali, njegova greška iz kataloga"),
+        ("strategy", student["strategy"], "strategija rešavanja"),
+    ])
+    response_card = _card("responses.parquet", "odgovor tog učenika na taj zadatak", [
+        ("student_id / task_id", f"{student['student_id']} / {response['task_id']}",
+         "veza sa druge dve tabele"),
+        ("answer", response["answer"], "odgovor učenika (tekst, nikad skraćen automatski)"),
+        ("value_ok / form_ok", f"{bool(response['value_ok'])} / {bool(response['form_ok'])}",
+         "tačna vrednost / ispravan oblik"),
+        ("correct", int(response["correct"]), "ocena 0/1, kao u FrcSub-u"),
+        ("bugs", list(response["bugs"]) or "-", "greške koje su dale odgovor"),
+        ("trace", f"{len(response['trace'])} koraka", "trag rešavanja, prikazan ispod"),
+    ])
+    trace = trace_frame(list(response["trace"]))
+    trace_html = ('<div class="head"><b>trace</b> <span class="muted">(kolona u responses.parquet, '
+                  'lista koraka)</span></div>' + _html_table(trace, status_col="ima veštinu"))
+    return HTML(TABLE_CSS + STORAGE_CSS + '<div class="twins">' + schema + task_card
+                + student_card + response_card + trace_html + "</div>")
+
+
+def network_io_table():
+    """Šta se šalje neuronskoj mreži (ulaz) i šta se od nje traži (izlaz)."""
+    return pd.DataFrame([
+        {"deo": "ulaz", "šta": "stanje znanja", "odakle": "students: V1 … V8",
+         "primer": "0 1 0 0 0 0 1 0"},
+        {"deo": "ulaz", "šta": "izabrane greške (po odluci)", "odakle": "students: bug_choice",
+         "primer": "V5: V5_no_whole_decrement, …"},
+        {"deo": "ulaz", "šta": "zadatak", "odakle": "tasks: kind, w1 n1 d1 w2 n2 d2",
+         "primer": "subtract, 3 1 8 0 7 8"},
+        {"deo": "izlaz", "šta": "odgovor učenika", "odakle": "responses: answer",
+         "primer": "3 2/8"},
+        {"deo": "izlaz", "šta": "tačno / netačno", "odakle": "responses: correct",
+         "primer": "0"},
+        {"deo": "pomoćno", "šta": "trag rešavanja (ako mreža uči i korake)",
+         "odakle": "responses: trace", "primer": "4 koraka"},
+    ])

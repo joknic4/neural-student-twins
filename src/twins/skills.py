@@ -25,7 +25,7 @@ SKILL_IDS = {
 SKILL_NAMES = {
     "V1": "Pretvaranje celog broja u razlomak",
     "V2": "Razdvajanje celog i razlomačkog dela",
-    "V3": "Skraćivanje pre oduzimanja",
+    "V3": "Pojednostavljivanje pre oduzimanja",
     "V4": "Zajednički imenilac",
     "V5": "Pozajmljivanje iz celog dela",
     "V6": "Pozajmljivanje između cifara",

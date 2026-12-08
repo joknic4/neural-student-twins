@@ -31,8 +31,26 @@ def load_config(path):
 
 # ---------------------------------------------------------------- zadaci
 
-def build_tasks(config, root=ROOT):
-    """Svi zadaci: F1–F12 (train/test), D1–D8 (diagnostic) i FrcSub 20 (frcsub)."""
+def _number_ladder(config, family):
+    """Opsezi brojeva za familiju: iz configa, pa šire imenioce, pa šire cele delove."""
+    base = {**config["numbers"], **config.get("family_numbers", {}).get(family.id, {})}
+    ext = config.get("numbers_extended", {})
+    ladder = [base]
+    if "denominators" in ext:
+        lo, hi = base["denominators"]
+        ladder.append({**ladder[-1], "denominators": [lo, max(hi, ext["denominators"][1])]})
+    if "wholes" in ext:
+        lo, hi = base["wholes"]
+        ladder.append({**ladder[-1], "wholes": [lo, max(hi, ext["wholes"][1])]})
+    return ladder
+
+
+def build_tasks(config, root=ROOT, numbers_used=None):
+    """Svi zadaci: FS01–FS15 i DP1–DP3 (train/test), D1–D8 (diagnostic) i FrcSub 20 (frcsub).
+
+    Ako familija sa opsezima iz configa nema dovoljno jedinstvenih zadataka, opseg se
+    proširuje (imenioci, pa celi delovi). Korišćeni opsezi se upisuju u numbers_used.
+    """
     numbers = config["numbers"]
     diagnostic = generate_diagnostic(np.random.default_rng(config["diagnostic_seed"]),
                                      numbers, config["diagnostic_per_skill"])
@@ -40,11 +58,20 @@ def build_tasks(config, root=ROOT):
     seeds = np.random.SeedSequence(config["seed"]).spawn(4)
     task_rng, split_rng = np.random.default_rng(seeds[0]), np.random.default_rng(seeds[1])
     exclude = {t.text for t in diagnostic + frcsub}
+    min_test = config.get("min_test_per_family", 1)
+    min_total = config.get("min_train_per_family", 0) + min_test
     family_tasks = []
     for family in FAMILIES:
-        tasks = generate_family(family, task_rng, numbers, config["tasks_per_family"], exclude)
+        for family_numbers in _number_ladder(config, family):
+            tasks = generate_family(family, task_rng, family_numbers,
+                                    config["tasks_per_family"], exclude)
+            if len(tasks) >= min_total:
+                break
+        if numbers_used is not None:
+            numbers_used[family.id] = {k: family_numbers[k] for k in
+                                       ("denominators", "wholes", "numerators") if k in family_numbers}
         exclude |= {t.text for t in tasks}
-        n_test = max(1, int(round(config["test_fraction"] * len(tasks))))
+        n_test = max(min_test, int(round(config["test_fraction"] * len(tasks))))
         test_idx = set(split_rng.permutation(len(tasks))[:n_test].tolist())
         for i, task in enumerate(tasks):
             task.split = "test" if i in test_idx else "train"
@@ -160,14 +187,16 @@ def states_record():
     }
 
 
-def families_record(tasks):
+def families_record(tasks, numbers_used=None):
     counts = pd.Series([(t.family, t.split) for t in tasks]).value_counts()
+    numbers_used = numbers_used or {}
     records = []
     for f in FAMILIES:
         records.append({
             "id": f.id, "description": f.description, "example": f.example,
-            "condition": f.condition, "target": sorted(f.target), "optional": sorted(f.optional),
-            "source": f.source,
+            "sources": f.sources, "condition": f.condition, "target": sorted(f.target),
+            "q_frcsub": sorted(f.q_frcsub) if f.q_frcsub is not None else None,
+            "reason": f.reason, "source": f.source, "numbers": numbers_used.get(f.id),
             "train": int(counts.get((f.id, "train"), 0)), "test": int(counts.get((f.id, "test"), 0)),
         })
     for k, skill in enumerate(SKILLS, 1):
@@ -175,13 +204,13 @@ def families_record(tasks):
             "id": f"D{k}", "description": f"dijagnostički zadatak za {skill}",
             "example": next(t.text for t in tasks if t.family == f"D{k}"),
             "condition": f"Q-red sadrži {skill} i samo njene preduslove",
-            "target": [skill], "optional": [], "source": "Ekspertski prostor znanja",
+            "target": [skill], "source": "Ekspertski prostor znanja",
             "diagnostic": sum(t.family == f"D{k}" for t in tasks),
         })
     records.append({
         "id": "FrcSub", "description": "20 originalnih FrcSub zadataka",
         "example": "3 7/8 − 2", "condition": "tekstovi iz data/items_and_skills.md",
-        "target": [], "optional": [], "source": "Tatsuoka 1990; de la Torre i Douglas 2004",
+        "target": [], "source": "Tatsuoka 1990; de la Torre i Douglas 2004",
         "frcsub": sum(t.family == "FrcSub" for t in tasks),
     })
     return records
@@ -225,7 +254,8 @@ def build_dataset(config_path, root=ROOT, out_dir=None, overwrite=False):
     seeds = np.random.SeedSequence(config["seed"]).spawn(4)
     student_rng, assign_rng = np.random.default_rng(seeds[2]), np.random.default_rng(seeds[3])
 
-    tasks = build_tasks(config, root)
+    numbers_used = {}
+    tasks = build_tasks(config, root, numbers_used)
     students = make_students(config, student_rng)
     responses = build_responses(tasks, students, config, assign_rng)
     tasks_df, students_df = tasks_frame(tasks), students_frame(students)
@@ -242,7 +272,7 @@ def build_dataset(config_path, root=ROOT, out_dir=None, overwrite=False):
 
     dump("states.json", states_record())
     dump("bugs.json", catalog_records())
-    dump("families.json", families_record(tasks))
+    dump("families.json", families_record(tasks, numbers_used))
     commit, dirty = _git_info(root)
     dump("metadata.json", {
         "name": config["name"],

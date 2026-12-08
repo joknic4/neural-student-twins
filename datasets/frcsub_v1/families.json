@@ -1,178 +1,581 @@
 [
   {
-    "id": "F1",
-    "description": "isti imenilac",
-    "example": "6/7 − 4/7",
-    "condition": "n1 > n2, rezultat neskrativ",
-    "target": [
-      "V7"
+    "id": "FS01",
+    "description": "nepravi − pravi razlomak, različiti imenioci",
+    "example": "5/3 − 3/4",
+    "sources": [
+      "Z1"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 6",
-    "train": 54,
-    "test": 9
-  },
-  {
-    "id": "F2",
-    "description": "pozajmljivanje između cifara",
-    "example": "32/37 − 17/37",
-    "condition": "dvocifreni brojioci, jedinica n1 < jedinica n2",
+    "condition": "Z1: nepravi − pravi, različiti imenioci",
     "target": [
+      "V4",
       "V6",
       "V7"
     ],
-    "optional": [],
-    "source": "Ekspertski prostor znanja, V6",
-    "train": 170,
-    "test": 30
-  },
-  {
-    "id": "F3",
-    "description": "mešoviti − ceo",
-    "example": "3 7/8 − 2",
-    "condition": "ceo deo umanjioca nije veći od umanjenog",
-    "target": [
-      "V2"
+    "q_frcsub": [
+      "V4",
+      "V6",
+      "V7"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 9",
+    "reason": "tip zadatka iz FrcSub-a (Z1)",
+    "source": "FrcSub, zadaci 1",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
     "train": 170,
     "test": 30
   },
   {
-    "id": "F4",
-    "description": "mešoviti − mešoviti",
-    "example": "4 5/7 − 1 2/7",
-    "condition": "isti imenilac, n1 ≥ n2",
+    "id": "FS02",
+    "description": "pravi razlomci, različiti imenioci",
+    "example": "3/4 − 3/8",
+    "sources": [
+      "Z2",
+      "Z3"
+    ],
+    "condition": "Z2: pravi − pravi, različiti imenioci; Z3: pravi − pravi, različiti imenioci",
     "target": [
+      "V4",
+      "V7"
+    ],
+    "q_frcsub": [
+      "V4",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z2, Z3)",
+    "source": "FrcSub, zadaci 2, 3",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 170,
+    "test": 30
+  },
+  {
+    "id": "FS03",
+    "description": "umanjilac sa nepravim delom, pozajmljivanje",
+    "example": "3 1/2 − 2 3/2",
+    "sources": [
+      "Z4",
+      "Z20"
+    ],
+    "condition": "Z4: mešoviti − mešoviti-nepravi, isti imenioci; Z20: mešoviti − mešoviti-nepravi, isti imenioci",
+    "target": [
+      "V2",
+      "V3",
+      "V5",
+      "V7"
+    ],
+    "q_frcsub": [
+      "V2",
+      "V3",
+      "V5",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z4, Z20)",
+    "source": "FrcSub, zadaci 4, 20",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 170,
+    "test": 30
+  },
+  {
+    "id": "FS04",
+    "description": "mešoviti brojevi, različiti imenioci, skrativ rezultat",
+    "example": "4 3/5 − 3 4/10",
+    "sources": [
+      "Z5"
+    ],
+    "condition": "Z5: mešoviti − mešoviti, različiti imenioci",
+    "target": [
+      "V2",
+      "V4",
+      "V7",
+      "V8"
+    ],
+    "q_frcsub": [
+      "V2",
+      "V4",
+      "V7",
+      "V8"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z5)",
+    "source": "FrcSub, zadaci 5",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 170,
+    "test": 30
+  },
+  {
+    "id": "FS05",
+    "description": "pravi razlomci, isti imenilac",
+    "example": "6/7 − 4/7",
+    "sources": [
+      "Z6",
+      "Z8"
+    ],
+    "condition": "Z6: pravi − pravi, isti imenioci; Z8: pravi − pravi, isti imenioci",
+    "target": [
+      "V7"
+    ],
+    "q_frcsub": [
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z6, Z8)",
+    "source": "FrcSub, zadaci 6, 8",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 161,
+    "test": 28
+  },
+  {
+    "id": "FS06",
+    "description": "ceo broj − mešoviti broj",
+    "example": "3 − 2 1/5",
+    "sources": [
+      "Z7"
+    ],
+    "condition": "Z7: ceo − mešoviti",
+    "target": [
+      "V1",
       "V2",
       "V7"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadaci 14 i 16",
+    "q_frcsub": [
+      "V1",
+      "V2",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z7)",
+    "source": "FrcSub, zadaci 7",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
     "train": 170,
     "test": 30
   },
   {
-    "id": "F5",
-    "description": "mešoviti − razlomak, pozajmljivanje celine",
-    "example": "3 2/5 − 4/5",
-    "condition": "isti imenilac, n1 < n2",
+    "id": "FS07",
+    "description": "mešoviti broj − ceo broj",
+    "example": "3 7/8 − 2",
+    "sources": [
+      "Z9"
+    ],
+    "condition": "Z9: mešoviti − ceo",
+    "target": [
+      "V2"
+    ],
+    "q_frcsub": [
+      "V2"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z9)",
+    "source": "FrcSub, zadaci 9",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 170,
+    "test": 30
+  },
+  {
+    "id": "FS08",
+    "description": "pozajmljivanje i skrativ rezultat",
+    "example": "4 4/12 − 2 7/12",
+    "sources": [
+      "Z10"
+    ],
+    "condition": "Z10: mešoviti − mešoviti, isti imenioci",
+    "target": [
+      "V2",
+      "V5",
+      "V7",
+      "V8"
+    ],
+    "q_frcsub": [
+      "V2",
+      "V5",
+      "V7",
+      "V8"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z10)",
+    "source": "FrcSub, zadaci 10",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 162,
+    "test": 29
+  },
+  {
+    "id": "FS09",
+    "description": "mešoviti − pravi razlomak, pozajmljivanje",
+    "example": "7 3/5 − 4/5",
+    "sources": [
+      "Z11",
+      "Z17"
+    ],
+    "condition": "Z17: mešoviti − pravi, isti imenioci",
     "target": [
       "V2",
       "V5",
       "V7"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 17",
-    "train": 139,
-    "test": 25
+    "q_frcsub": [
+      "V2",
+      "V5",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z11, Z17); struktura Z11 nije uključena (posle sređivanja umanjioca traži V3, a ne V5)",
+    "source": "FrcSub, zadaci 11, 17",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 170,
+    "test": 30
   },
   {
-    "id": "F6",
-    "description": "ceo − razlomak",
+    "id": "FS10",
+    "description": "nepravi − pravi razlomak, skrativ rezultat",
+    "example": "11/8 − 1/8",
+    "sources": [
+      "Z12"
+    ],
+    "condition": "Z12: nepravi − pravi, isti imenioci",
+    "target": [
+      "V7",
+      "V8"
+    ],
+    "q_frcsub": [
+      "V7",
+      "V8"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z12)",
+    "source": "FrcSub, zadaci 12",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 110,
+    "test": 19
+  },
+  {
+    "id": "FS11",
+    "description": "različiti imenioci, pa pozajmljivanje",
+    "example": "3 3/8 − 2 5/6",
+    "sources": [
+      "Z13"
+    ],
+    "condition": "Z13: mešoviti − mešoviti, različiti imenioci",
+    "target": [
+      "V2",
+      "V4",
+      "V5",
+      "V7"
+    ],
+    "q_frcsub": [
+      "V2",
+      "V4",
+      "V5",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z13)",
+    "source": "FrcSub, zadaci 13",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 170,
+    "test": 30
+  },
+  {
+    "id": "FS12",
+    "description": "mešoviti brojevi, isti imenilac, bez pozajmljivanja",
+    "example": "3 4/5 − 3 2/5",
+    "sources": [
+      "Z14",
+      "Z16"
+    ],
+    "condition": "Z14: mešoviti − mešoviti, isti imenioci; Z16: mešoviti − mešoviti, isti imenioci",
+    "target": [
+      "V2",
+      "V7"
+    ],
+    "q_frcsub": [
+      "V2",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z14, Z16)",
+    "source": "FrcSub, zadaci 14, 16",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 170,
+    "test": 30
+  },
+  {
+    "id": "FS13",
+    "description": "ceo broj − pravi razlomak",
     "example": "2 − 1/3",
-    "condition": "umanjeni je ceo broj",
+    "sources": [
+      "Z15"
+    ],
+    "condition": "Z15: ceo − pravi",
     "target": [
       "V1",
       "V7"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 15",
+    "q_frcsub": [
+      "V1",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z15)",
+    "source": "FrcSub, zadaci 15",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
     "train": 131,
     "test": 23
   },
   {
-    "id": "F7",
-    "description": "različiti imenioci",
-    "example": "3/4 − 3/8",
-    "condition": "d1 ≠ d2",
+    "id": "FS14",
+    "description": "pozajmljivanje celine, pa između cifara",
+    "example": "4 1/10 − 2 8/10",
+    "sources": [
+      "Z18"
+    ],
+    "condition": "Z18: mešoviti − mešoviti, isti imenioci",
     "target": [
-      "V4",
+      "V2",
+      "V5",
+      "V6",
       "V7"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadaci 2 i 3",
+    "q_frcsub": [
+      "V2",
+      "V5",
+      "V6",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z18)",
+    "source": "FrcSub, zadaci 18",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
     "train": 170,
     "test": 30
   },
   {
-    "id": "F8",
-    "description": "skraćivanje rezultata",
-    "example": "5/8 − 1/8",
-    "condition": "isti imenilac, rezultat skrativ",
-    "target": [
-      "V7",
-      "V8"
+    "id": "FS15",
+    "description": "ceo broj − mešoviti broj sa nepravim delom",
+    "example": "4 − 1 4/3",
+    "sources": [
+      "Z19"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 12",
-    "train": 20,
-    "test": 4
+    "condition": "Z19: ceo − mešoviti-nepravi",
+    "target": [
+      "V1",
+      "V2",
+      "V3",
+      "V7"
+    ],
+    "q_frcsub": [
+      "V1",
+      "V2",
+      "V3",
+      "V5",
+      "V7"
+    ],
+    "reason": "tip zadatka iz FrcSub-a (Z19); Q iz rešavača, bez V5 (ceo broj se piše kao 3 3/3, pa pozajmljivanje nije potrebno)",
+    "source": "FrcSub, zadaci 19",
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 157,
+    "test": 28
   },
   {
-    "id": "F9",
+    "id": "DP1",
+    "description": "ceo broj kao razlomak",
+    "example": "Napiši 3 kao razlomak sa imeniocem 4",
+    "sources": [],
+    "condition": "ceo broj i zadati imenilac; odgovor se ne skraćuje",
+    "target": [
+      "V1"
+    ],
+    "q_frcsub": null,
+    "reason": "pokriva prelaze ∅ → {V1} i {V2} → {V1, V2}",
+    "source": "dopunska familija (ekspertski prostor znanja, V1)",
+    "numbers": {
+      "denominators": [
+        2,
+        20
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 77,
+    "test": 14
+  },
+  {
+    "id": "DP2",
+    "description": "pozajmljivanje između cifara",
+    "example": "15/17 − 8/17",
+    "sources": [],
+    "condition": "isti imenilac 11–20, dvocifren umanjenik, jedinica umanjenika < jedinice umanjioca, rezultat neskrativ",
+    "target": [
+      "V6",
+      "V7"
+    ],
+    "q_frcsub": null,
+    "reason": "pokriva prelaze u kojima se dodaje V6 (učenik nema V4 ni V5)",
+    "source": "dopunska familija (ekspertski prostor znanja, V6)",
+    "numbers": {
+      "denominators": [
+        11,
+        20
+      ],
+      "wholes": [
+        1,
+        5
+      ],
+      "numerators": [
+        10,
+        19
+      ]
+    },
+    "train": 170,
+    "test": 30
+  },
+  {
+    "id": "DP3",
     "description": "skraćivanje pre oduzimanja",
-    "example": "6/8 − 1/4",
-    "condition": "prvi razlomak skrativ na d2; traži se i međukorak",
+    "example": "6/9 − 1/3",
+    "sources": [],
+    "condition": "prvi razlomak se skraćuje na imenilac drugog, rezultat neskrativ; traži se međukorak",
     "target": [
       "V3",
-      "V7",
-      "V8"
-    ],
-    "optional": [
-      "V8"
-    ],
-    "source": "Ekspertski prostor znanja, V3",
-    "train": 11,
-    "test": 2
-  },
-  {
-    "id": "F10",
-    "description": "pozajmljivanje i skraćivanje (F5 + F8)",
-    "example": "4 1/4 − 2 3/4",
-    "condition": "isti imenilac, n1 < n2, rezultat skrativ",
-    "target": [
-      "V2",
-      "V5",
-      "V7",
-      "V8"
-    ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 10; Ekspertski prostor znanja, primer A–D",
-    "train": 86,
-    "test": 15
-  },
-  {
-    "id": "F11",
-    "description": "mešoviti, različiti imenioci (F4 + F7)",
-    "example": "3 1/2 − 1 1/3",
-    "condition": "oba broja mešovita, d1 ≠ d2, bez pozajmljivanja",
-    "target": [
-      "V2",
-      "V4",
       "V7"
     ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 5",
-    "train": 170,
-    "test": 30
-  },
-  {
-    "id": "F12",
-    "description": "pozajmljivanje posle zajedničkog imenioca (F5 + F7)",
-    "example": "3 1/3 − 1/2",
-    "condition": "d1 ≠ d2, posle proširivanja n1 < n2",
-    "target": [
-      "V2",
-      "V4",
-      "V5",
-      "V7"
-    ],
-    "optional": [],
-    "source": "FrcSub Q-matrica (de la Torre i Douglas 2004), zadatak 13",
-    "train": 170,
-    "test": 30
+    "q_frcsub": null,
+    "reason": "pokriva prelaze u kojima se dodaje V3 (učenik nema V5)",
+    "source": "dopunska familija (ekspertski prostor znanja, V3)",
+    "numbers": {
+      "denominators": [
+        2,
+        20
+      ],
+      "wholes": [
+        1,
+        5
+      ]
+    },
+    "train": 113,
+    "test": 20
   },
   {
     "id": "D1",
@@ -182,7 +585,6 @@
     "target": [
       "V1"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -194,7 +596,6 @@
     "target": [
       "V2"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -206,7 +607,6 @@
     "target": [
       "V3"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -218,7 +618,6 @@
     "target": [
       "V4"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -230,7 +629,6 @@
     "target": [
       "V5"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -242,7 +640,6 @@
     "target": [
       "V6"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -254,7 +651,6 @@
     "target": [
       "V7"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -266,7 +662,6 @@
     "target": [
       "V8"
     ],
-    "optional": [],
     "source": "Ekspertski prostor znanja",
     "diagnostic": 4
   },
@@ -276,7 +671,6 @@
     "example": "3 7/8 − 2",
     "condition": "tekstovi iz data/items_and_skills.md",
     "target": [],
-    "optional": [],
     "source": "Tatsuoka 1990; de la Torre i Douglas 2004",
     "frcsub": 20
   }

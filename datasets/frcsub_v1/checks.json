@@ -2,7 +2,7 @@
   {
     "id": "pytest",
     "description": "svi automatski testovi",
-    "result": "56 passed in 6.68s",
+    "result": "64 passed in 19.45s",
     "passed": true
   },
   {
@@ -14,7 +14,7 @@
   {
     "id": "2",
     "description": "svaka greška daje odgovor iz PDF primera",
-    "result": "16 od 16",
+    "result": "17 od 17",
     "passed": true
   },
   {
@@ -51,6 +51,30 @@
     "id": "8",
     "description": "šum isključen: answer == answer_clean",
     "result": "da",
+    "passed": true
+  },
+  {
+    "id": "9",
+    "description": "svaki od 47 prelaza ima familiju koja ga pokriva",
+    "result": "samo FS 39/47, svih 18 47/47",
+    "passed": true
+  },
+  {
+    "id": "10",
+    "description": "svih 26 stanja se razlikuje po obrascu rešavanja familija",
+    "result": "samo FS 18/26, svih 18 26/26",
+    "passed": true
+  },
+  {
+    "id": "11",
+    "description": "svaka familija ima ≥ 50 trening i ≥ 10 test zadataka",
+    "result": "18 od 18 familija",
+    "passed": true
+  },
+  {
+    "id": "12",
+    "description": "svaki FrcSub zadatak u tačno jednoj FS familiji, isti Q (uz izuzetke)",
+    "result": "17 od 20 isti Q, ostali objašnjeni",
     "passed": true
   }
 ]

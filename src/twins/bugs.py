@@ -73,14 +73,46 @@ def _v2_ignore_fraction_apply(s, step):
     return replace(s, n1=0, d1=1, n2=0, d2=1)
 
 
-# V3: skraćivanje pre oduzimanja
+# V3: pojednostavljivanje pre oduzimanja
+#
+# Dva slučaja (FrcSub definicija veštine):
+#   (a) prvi razlomak se skraćuje tačno na imenilac drugog: 6/8 − 1/4 -> 3/4 − 1/4;
+#   (b) umanjilac je mešoviti broj sa nepravim razlomljenim delom, pa se sređuje:
+#       2 3/2 -> 3 1/2.
+
+def improper_mixed_operand(s):
+    """2 ako je umanjilac mešoviti broj sa nepravim razlomljenim delom, inače 0.
+
+    Gleda se samo umanjilac: u FrcSub zadacima nepravi deo je uvek tamo, a umanjenik
+    namerno dobija oblik 1 3/3 u koraku V1, što nije sređivanje.
+    """
+    if s.kind != "subtract":
+        return 0
+    if s.w2 > 0 and s.d2 > 0 and s.n2 >= s.d2:
+        return 2
+    return 0
+
+
+def reduce_before_applies(s):
+    """Slučaj (a): prvi razlomak može tačno da se skrati na imenilac drugog."""
+    if s.n1 <= 0 or s.n2 <= 0 or s.d1 <= 0 or s.d2 <= 0 or s.d1 == s.d2 or s.d1 % s.d2 != 0:
+        return False
+    return s.n1 % (s.d1 // s.d2) == 0
+
 
 def _v3_when(s, step):
     return step == "simplify_before"
 
 
 def _v3_skip_apply(s, step):
+    side = improper_mixed_operand(s)
+    if side == 2:
+        return replace(s, intermediate=Number(s.w2, s.n2, s.d2))
     return replace(s, intermediate=Number(0, s.n1, s.d1))
+
+
+def _v3_numerator_only_when(s, step):
+    return step == "simplify_before" and not improper_mixed_operand(s) and reduce_before_applies(s)
 
 
 def _v3_numerator_only_apply(s, step):
@@ -223,15 +255,15 @@ CATALOG = [
         "bar jedan broj je mešoviti i razlomački delovi su različiti",
         _v2_ignore_fraction_when, _v2_ignore_fraction_apply, f"{SOURCE_PDF}; {SOURCE_TATSUOKA}"),
     Bug("V3_skip_simplify", "V3",
-        "preskače skraćivanje pre oduzimanja",
-        "6/8 − 1/4: u međukoraku ostaje 6/8",
-        "umanjeni razlomak može da se skrati na imenilac umanjioca",
+        "preskače pojednostavljivanje pre oduzimanja",
+        "6/8 − 1/4: u međukoraku ostaje 6/8; 3 1/2 − 2 3/2: ostaje 2 3/2",
+        "prvi razlomak može da se skrati na imenilac drugog, ili mešoviti broj ima nepravi razlomljeni deo",
         _v3_when, _v3_skip_apply, f"{SOURCE_PDF}; {SOURCE_DECARLO}"),
     Bug("V3_numerator_only", "V3",
         "pri skraćivanju deli samo brojilac",
         "6/8 − 1/4 → 3/8 − 1/4 = 1/8",
-        "umanjeni razlomak može da se skrati na imenilac umanjioca",
-        _v3_when, _v3_numerator_only_apply, SOURCE_PDF),
+        "prvi razlomak može da se skrati na imenilac drugog",
+        _v3_numerator_only_when, _v3_numerator_only_apply, SOURCE_PDF),
     Bug("V4_subtract_denominators", "V4",
         "oduzima i imenioce",
         "3/4 − 1/8 → 2/(−4) = −1/2",

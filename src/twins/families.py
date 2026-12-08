@@ -79,30 +79,14 @@ def satisfies_conjunctive_rule(task, states=None):
     return True
 
 
-# ---------------------------------------------------------------- familije F1–F12
+# ---------------------------------------------------------------- familije FS01–FS15 i DP1–DP3
 
-@dataclass
-class Family:
-    id: str
-    description: str
-    example: str
-    condition: str
-    sample: Callable          # (rng, numbers) -> (kind, a, b)
-    check: Callable           # (Task) -> bool, uslovi familije
-    target: set               # ciljane veštine (Q-red mora da bude baš ovaj skup)
-    source: str
-    optional: set = field(default_factory=set)   # ciljane veštine koje smeju da izostanu
-
-    def accepts(self, task):
-        q = set(task.q)
-        return (q <= self.target and self.target - self.optional <= q
-                and self.check(task) and task_is_valid(task))
-
-
-def task_is_valid(task):
-    """Opšta pravila: tačan rezultat pozitivan i važi konjunktivno pravilo."""
-    if task.kind == "subtract" and value(task.correct) <= 0:
-        return False
+def task_is_valid(task, allow_zero=False):
+    """Opšta pravila: rezultat pozitivan (ili ≥ 0 kad je dozvoljeno) i važi konjunktivno pravilo."""
+    if task.kind == "subtract":
+        result = value(task.correct)
+        if result < 0 or (result == 0 and not allow_zero):
+            return False
     return satisfies_conjunctive_rule(task)
 
 
@@ -123,61 +107,38 @@ def _whole(rng, nums):
     return _int(rng, *nums["wholes"])
 
 
-def _same_denominator(rng, nums):
+def _unit(x):
+    return x % 10
+
+
+# Sampleri koje koriste dijagnostički zadaci D1–D8 (logika ista kao u prvoj verziji).
+
+def sample_same_denominator(rng, nums):
+    """Dva prava razlomka sa istim imeniocem (D7)."""
     lo, hi = nums["denominators"]
     d = _int(rng, max(lo, 3), hi)
     n1, n2 = _int(rng, 1, d - 1), _int(rng, 1, d - 1)
-    return n1, n2, d
-
-
-def _reduced_inputs(task):
-    parts = [task.a] + ([task.b] if task.b is not None else [])
-    return all(x.n == 0 or (gcd(x.n, x.d) == 1 and x.n < x.d) for x in parts)
-
-
-def sample_f1(rng, nums):
-    n1, n2, d = _same_denominator(rng, nums)
     return "subtract", (0, n1, d), (0, n2, d)
 
 
-def sample_f2(rng, nums):
+def sample_column_borrow(rng, nums):
+    """Dvocifreni brojioci sa istim imeniocem (D6)."""
     lo, hi = nums["f2_numerators"]
     n1, n2 = _int(rng, lo, hi), _int(rng, lo, hi)
     d = _int(rng, max(n1, n2) + 1, nums["f2_denominator_max"])
     return "subtract", (0, n1, d), (0, n2, d)
 
 
-def sample_f3(rng, nums):
+def sample_mixed_minus_whole(rng, nums):
+    """Mešoviti broj minus ceo broj (D2)."""
     n1, d1 = _proper(rng, nums)
     w1 = _whole(rng, nums)
     w2 = _int(rng, 1, w1)
     return "subtract", (w1, n1, d1), (w2, 0, 1)
 
 
-def sample_f4(rng, nums):
-    n1, n2, d = _same_denominator(rng, nums)
-    w1 = _whole(rng, nums)
-    w2 = _int(rng, 1, w1)
-    return "subtract", (w1, n1, d), (w2, n2, d)
-
-
-def sample_f5(rng, nums):
-    n1, n2, d = _same_denominator(rng, nums)
-    return "subtract", (_whole(rng, nums), n1, d), (0, n2, d)
-
-
-def sample_f6(rng, nums):
-    n2, d2 = _proper(rng, nums)
-    return "subtract", (_whole(rng, nums), 0, 1), (0, n2, d2)
-
-
-def sample_f7(rng, nums):
-    n1, d1 = _proper(rng, nums)
-    n2, d2 = _proper(rng, nums)
-    return "subtract", (0, n1, d1), (0, n2, d2)
-
-
-def sample_f9(rng, nums):
+def sample_simplify_before(rng, nums):
+    """Prvi razlomak se skraćuje na imenilac drugog (D3 i DP3)."""
     lo, hi = nums["denominators"]
     d2 = _int(rng, lo, hi // 2)
     k = _int(rng, 2, max(2, hi // d2))
@@ -185,76 +146,197 @@ def sample_f9(rng, nums):
     return "subtract", (0, m * k, d2 * k), (0, n2, d2)
 
 
-def sample_f10(rng, nums):
-    n1, n2, d = _same_denominator(rng, nums)
-    w1 = _whole(rng, nums)
-    return "subtract", (w1, n1, d), (_int(rng, 0, w1 - 1), n2, d)
+def _reduced_inputs(task):
+    parts = [task.a] + ([task.b] if task.b is not None else [])
+    return all(x.n == 0 or (gcd(x.n, x.d) == 1 and x.n < x.d) for x in parts)
 
 
-def sample_f11(rng, nums):
-    n1, d1 = _proper(rng, nums)
-    n2, d2 = _proper(rng, nums)
-    w1 = _whole(rng, nums)
-    return "subtract", (w1, n1, d1), (_int(rng, 1, w1), n2, d2)
+# Struktura originalnog zadatka: tip umanjenika, tip umanjioca i da li su imenioci isti.
+
+OPERAND_TYPES = {
+    "ceo": "ceo broj",
+    "pravi": "pravi razlomak",
+    "nepravi": "nepravi razlomak",
+    "mešoviti": "mešoviti broj",
+    "mešoviti-nepravi": "mešoviti broj sa nepravim razlomljenim delom",
+}
 
 
-def sample_f12(rng, nums):
-    n1, d1 = _proper(rng, nums)
-    n2, d2 = _proper(rng, nums)
-    w1 = _whole(rng, nums)
-    return "subtract", (w1, n1, d1), (_int(rng, 0, w1 - 1), n2, d2)
+@dataclass(frozen=True)
+class Structure:
+    origin: str        # originalni FrcSub zadatak, npr. "Z4"
+    minuend: str       # tip umanjenika (ključ iz OPERAND_TYPES)
+    subtrahend: str    # tip umanjioca
+    same: bool | None  # isti imenioci (None kad je jedan operand ceo broj)
+
+    def describe(self):
+        text = f"{self.minuend} − {self.subtrahend}"
+        if self.same is not None:
+            text += ", isti imenioci" if self.same else ", različiti imenioci"
+        return text
 
 
-def _unit(x):
-    return x % 10
+def _denominator(rng, nums):
+    lo, hi = nums["denominators"]
+    return _int(rng, lo, hi)
 
 
-SOURCE_Q = "FrcSub Q-matrica (de la Torre i Douglas 2004)"
-SOURCE_PDF = "Ekspertski prostor znanja"
+def _operand(rng, nums, kind, d, max_whole=None):
+    """Broj zadatog tipa sa imeniocem d (ceo deo do max_whole)."""
+    hi = max_whole if max_whole is not None else nums["wholes"][1]
+    lo = nums["wholes"][0]
+    if kind == "ceo":
+        return (_int(rng, lo, max(lo, hi)), 0, 1)
+    if kind == "pravi":
+        return (0, _int(rng, 1, d - 1), d)
+    if kind == "nepravi":
+        return (0, _int(rng, d + 1, 2 * d - 1), d)
+    if kind == "mešoviti":
+        return (_int(rng, lo, max(lo, hi)), _int(rng, 1, d - 1), d)
+    if kind == "mešoviti-nepravi":
+        return (_int(rng, lo, max(lo, hi)), _int(rng, d + 1, 2 * d - 1), d)
+    raise ValueError(kind)
 
-FAMILIES = [
-    Family("F1", "isti imenilac", "6/7 − 4/7", "n1 > n2, rezultat neskrativ",
-           sample_f1, lambda t: t.a.n > t.b.n and _reduced_inputs(t), {"V7"},
-           f"{SOURCE_Q}, zadatak 6"),
-    Family("F2", "pozajmljivanje između cifara", "32/37 − 17/37",
-           "dvocifreni brojioci, jedinica n1 < jedinica n2",
-           sample_f2, lambda t: t.a.n > t.b.n and _unit(t.a.n) < _unit(t.b.n),
-           {"V6", "V7"}, f"{SOURCE_PDF}, V6"),
-    Family("F3", "mešoviti − ceo", "3 7/8 − 2", "ceo deo umanjioca nije veći od umanjenog",
-           sample_f3, _reduced_inputs, {"V2"}, f"{SOURCE_Q}, zadatak 9"),
-    Family("F4", "mešoviti − mešoviti", "4 5/7 − 1 2/7", "isti imenilac, n1 ≥ n2",
-           sample_f4, lambda t: t.a.n >= t.b.n and _reduced_inputs(t), {"V2", "V7"},
-           f"{SOURCE_Q}, zadaci 14 i 16"),
-    Family("F5", "mešoviti − razlomak, pozajmljivanje celine", "3 2/5 − 4/5",
-           "isti imenilac, n1 < n2", sample_f5,
-           lambda t: t.a.n < t.b.n and _reduced_inputs(t), {"V2", "V5", "V7"},
-           f"{SOURCE_Q}, zadatak 17"),
-    Family("F6", "ceo − razlomak", "2 − 1/3", "umanjeni je ceo broj",
-           sample_f6, _reduced_inputs, {"V1", "V7"}, f"{SOURCE_Q}, zadatak 15"),
-    Family("F7", "različiti imenioci", "3/4 − 3/8", "d1 ≠ d2",
-           sample_f7, lambda t: t.a.d != t.b.d and _reduced_inputs(t), {"V4", "V7"},
-           f"{SOURCE_Q}, zadaci 2 i 3"),
-    Family("F8", "skraćivanje rezultata", "5/8 − 1/8", "isti imenilac, rezultat skrativ",
-           sample_f1, _reduced_inputs, {"V7", "V8"}, f"{SOURCE_Q}, zadatak 12"),
-    Family("F9", "skraćivanje pre oduzimanja", "6/8 − 1/4",
-           "prvi razlomak skrativ na d2; traži se i međukorak",
-           sample_f9, lambda t: gcd(t.b.n, t.b.d) == 1, {"V3", "V7", "V8"},
-           f"{SOURCE_PDF}, V3", optional={"V8"}),
-    Family("F10", "pozajmljivanje i skraćivanje (F5 + F8)", "4 1/4 − 2 3/4",
-           "isti imenilac, n1 < n2, rezultat skrativ", sample_f10,
-           lambda t: t.a.n < t.b.n and _reduced_inputs(t), {"V2", "V5", "V7", "V8"},
-           f"{SOURCE_Q}, zadatak 10; {SOURCE_PDF}, primer A–D"),
-    Family("F11", "mešoviti, različiti imenioci (F4 + F7)", "3 1/2 − 1 1/3",
-           "oba broja mešovita, d1 ≠ d2, bez pozajmljivanja", sample_f11,
-           lambda t: t.a.d != t.b.d and _reduced_inputs(t), {"V2", "V4", "V7"},
-           f"{SOURCE_Q}, zadatak 5"),
-    Family("F12", "pozajmljivanje posle zajedničkog imenioca (F5 + F7)", "3 1/3 − 1/2",
-           "d1 ≠ d2, posle proširivanja n1 < n2", sample_f12,
-           lambda t: t.a.d != t.b.d and _reduced_inputs(t), {"V2", "V4", "V5", "V7"},
-           f"{SOURCE_Q}, zadatak 13"),
+
+def sample_structure(structure, rng, nums):
+    """Nasumični brojevi zadate strukture; umanjilac nema veći ceo deo od umanjenika."""
+    d1 = _denominator(rng, nums)
+    d2 = d1 if structure.same else _denominator(rng, nums)
+    if structure.same is False:
+        while d2 == d1:
+            d2 = _denominator(rng, nums)
+    a = _operand(rng, nums, structure.minuend, d1)
+    b = _operand(rng, nums, structure.subtrahend, d2, max_whole=max(a[0], nums["wholes"][0]))
+    return "subtract", a, b
+
+
+@dataclass
+class Family:
+    id: str
+    description: str
+    example: str
+    sources: list             # originalni FrcSub zadaci (Z-oznake), prazno za DP familije
+    target: set               # Q-red koji rešavač mora da dobije za svaku instancu
+    reason: str               # zašto je familija uključena
+    source: str
+    q_frcsub: set | None = None                          # Q-red originala u FrcSub Q-matrici
+    structures: list = field(default_factory=list)        # strukture originala (FS familije)
+    sampler: Callable | None = None                        # (rng, numbers) -> (kind, a, b), DP familije
+    check: Callable = lambda task: True                    # dodatni uslovi familije
+    condition: str = ""                                    # uslovi u rečima (za prikaz)
+    numbers: str = "numbers"                               # ključ opsega u configu
+
+    def sample(self, rng, nums):
+        if self.sampler is not None:
+            return self.sampler(rng, nums)
+        structure = self.structures[int(rng.integers(len(self.structures)))]
+        return sample_structure(structure, rng, nums)
+
+    def accepts(self, task):
+        return (set(task.q) == self.target and self.check(task)
+                and task_is_valid(task, allow_zero=True))
+
+    def structure_text(self):
+        if self.structures:
+            return "; ".join(f"{s.origin}: {s.describe()}" for s in self.structures)
+        return self.condition
+
+
+def _q(*skills):
+    return set(skills)
+
+
+def _fs(fid, sources, example, structures, q_frcsub, target=None, description=""):
+    target = q_frcsub if target is None else target
+    return Family(
+        id=fid, description=description, example=example, sources=sources,
+        target=set(target), q_frcsub=set(q_frcsub),
+        reason=f"tip zadatka iz FrcSub-a ({', '.join(sources)})",
+        source=f"FrcSub, zadaci {', '.join(s[1:] for s in sources)}",
+        structures=structures,
+    )
+
+
+S = Structure
+FS_FAMILIES = [
+    _fs("FS01", ["Z1"], "5/3 − 3/4", [S("Z1", "nepravi", "pravi", False)],
+        _q("V4", "V6", "V7"), description="nepravi − pravi razlomak, različiti imenioci"),
+    _fs("FS02", ["Z2", "Z3"], "3/4 − 3/8",
+        [S("Z2", "pravi", "pravi", False), S("Z3", "pravi", "pravi", False)],
+        _q("V4", "V7"), description="pravi razlomci, različiti imenioci"),
+    _fs("FS03", ["Z4", "Z20"], "3 1/2 − 2 3/2",
+        [S("Z4", "mešoviti", "mešoviti-nepravi", True), S("Z20", "mešoviti", "mešoviti-nepravi", True)],
+        _q("V2", "V3", "V5", "V7"), description="umanjilac sa nepravim delom, pozajmljivanje"),
+    _fs("FS04", ["Z5"], "4 3/5 − 3 4/10", [S("Z5", "mešoviti", "mešoviti", False)],
+        _q("V2", "V4", "V7", "V8"), description="mešoviti brojevi, različiti imenioci, skrativ rezultat"),
+    _fs("FS05", ["Z6", "Z8"], "6/7 − 4/7",
+        [S("Z6", "pravi", "pravi", True), S("Z8", "pravi", "pravi", True)],
+        _q("V7"), description="pravi razlomci, isti imenilac"),
+    _fs("FS06", ["Z7"], "3 − 2 1/5", [S("Z7", "ceo", "mešoviti", None)],
+        _q("V1", "V2", "V7"), description="ceo broj − mešoviti broj"),
+    _fs("FS07", ["Z9"], "3 7/8 − 2", [S("Z9", "mešoviti", "ceo", None)],
+        _q("V2"), description="mešoviti broj − ceo broj"),
+    _fs("FS08", ["Z10"], "4 4/12 − 2 7/12", [S("Z10", "mešoviti", "mešoviti", True)],
+        _q("V2", "V5", "V7", "V8"), description="pozajmljivanje i skrativ rezultat"),
+    _fs("FS09", ["Z11", "Z17"], "7 3/5 − 4/5", [S("Z17", "mešoviti", "pravi", True)],
+        _q("V2", "V5", "V7"), description="mešoviti − pravi razlomak, pozajmljivanje"),
+    _fs("FS10", ["Z12"], "11/8 − 1/8", [S("Z12", "nepravi", "pravi", True)],
+        _q("V7", "V8"), description="nepravi − pravi razlomak, skrativ rezultat"),
+    _fs("FS11", ["Z13"], "3 3/8 − 2 5/6", [S("Z13", "mešoviti", "mešoviti", False)],
+        _q("V2", "V4", "V5", "V7"), description="različiti imenioci, pa pozajmljivanje"),
+    _fs("FS12", ["Z14", "Z16"], "3 4/5 − 3 2/5",
+        [S("Z14", "mešoviti", "mešoviti", True), S("Z16", "mešoviti", "mešoviti", True)],
+        _q("V2", "V7"), description="mešoviti brojevi, isti imenilac, bez pozajmljivanja"),
+    _fs("FS13", ["Z15"], "2 − 1/3", [S("Z15", "ceo", "pravi", None)],
+        _q("V1", "V7"), description="ceo broj − pravi razlomak"),
+    _fs("FS14", ["Z18"], "4 1/10 − 2 8/10", [S("Z18", "mešoviti", "mešoviti", True)],
+        _q("V2", "V5", "V6", "V7"), description="pozajmljivanje celine, pa između cifara"),
+    _fs("FS15", ["Z19"], "4 − 1 4/3", [S("Z19", "ceo", "mešoviti-nepravi", None)],
+        _q("V1", "V2", "V3", "V5", "V7"), target=_q("V1", "V2", "V3", "V7"),
+        description="ceo broj − mešoviti broj sa nepravim delom"),
+]
+for _family in FS_FAMILIES:
+    _family.condition = _family.structure_text()
+FS_FAMILIES[8].reason += "; struktura Z11 nije uključena (posle sređivanja umanjioca traži V3, a ne V5)"
+FS_FAMILIES[14].reason += "; Q iz rešavača, bez V5 (ceo broj se piše kao 3 3/3, pa pozajmljivanje nije potrebno)"
+
+
+def sample_dp1(rng, nums):
+    """Ceo broj kao razlomak sa zadatim imeniocem."""
+    return "convert", (_whole(rng, nums), 0, 1), (0, 0, _denominator(rng, nums))
+
+
+def sample_dp2(rng, nums):
+    """Isti imenilac, dvocifren umanjenik, pozajmica između cifara."""
+    d = _int(rng, *nums["denominators"])
+    n1 = _int(rng, nums["numerators"][0], min(nums["numerators"][1], d - 1))
+    n2 = _int(rng, 1, n1 - 1)
+    return "subtract", (0, n1, d), (0, n2, d)
+
+
+DP_FAMILIES = [
+    Family("DP1", "ceo broj kao razlomak", "Napiši 3 kao razlomak sa imeniocem 4", [],
+           _q("V1"), "pokriva prelaze ∅ → {V1} i {V2} → {V1, V2}",
+           "dopunska familija (ekspertski prostor znanja, V1)", sampler=sample_dp1,
+           condition="ceo broj i zadati imenilac; odgovor se ne skraćuje"),
+    Family("DP2", "pozajmljivanje između cifara", "15/17 − 8/17", [],
+           _q("V6", "V7"), "pokriva prelaze u kojima se dodaje V6 (učenik nema V4 ni V5)",
+           "dopunska familija (ekspertski prostor znanja, V6)", sampler=sample_dp2,
+           check=lambda t: t.a.n >= 10 and _unit(t.a.n) < _unit(t.b.n),
+           condition="isti imenilac 11–20, dvocifren umanjenik, jedinica umanjenika < jedinice umanjioca, rezultat neskrativ",
+           numbers="DP2"),
+    Family("DP3", "skraćivanje pre oduzimanja", "6/9 − 1/3", [],
+           _q("V3", "V7"), "pokriva prelaze u kojima se dodaje V3 (učenik nema V5)",
+           "dopunska familija (ekspertski prostor znanja, V3)", sampler=sample_simplify_before,
+           check=lambda t: gcd(t.b.n, t.b.d) == 1,
+           condition="prvi razlomak se skraćuje na imenilac drugog, rezultat neskrativ; traži se međukorak"),
 ]
 
+FAMILIES = FS_FAMILIES + DP_FAMILIES
 FAMILY_BY_ID = {f.id: f for f in FAMILIES}
+
+# Kojoj FS familiji pripada svaki originalni FrcSub zadatak.
+FRCSUB_FAMILY = {z: f.id for f in FS_FAMILIES for z in f.sources}
 
 
 def generate_family(family, rng, numbers, count, exclude=(), max_attempts=20000):
@@ -266,9 +348,6 @@ def generate_family(family, rng, numbers, count, exclude=(), max_attempts=20000)
         kind, a, b = family.sample(rng, numbers)
         text = task_text(kind, Number(*a), Number(*b))
         if text in seen or text in rejected:
-            continue
-        if Number(*a).n >= Number(*a).d and a[1] != 0:
-            rejected.add(text)
             continue
         task = make_task(family.id, kind, a, b)
         if not family.accepts(task):
@@ -318,8 +397,9 @@ def _sample_d8(rng, nums):
 
 
 DIAGNOSTIC_SAMPLERS = {
-    "V1": _sample_d1, "V2": sample_f3, "V3": sample_f9, "V4": _sample_d4,
-    "V5": _sample_d5, "V6": sample_f2, "V7": sample_f1, "V8": _sample_d8,
+    "V1": _sample_d1, "V2": sample_mixed_minus_whole, "V3": sample_simplify_before,
+    "V4": _sample_d4, "V5": _sample_d5, "V6": sample_column_borrow,
+    "V7": sample_same_denominator, "V8": _sample_d8,
 }
 
 

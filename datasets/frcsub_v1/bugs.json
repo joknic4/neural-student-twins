@@ -29,9 +29,9 @@
   {
     "id": "V3_skip_simplify",
     "skill": "V3",
-    "description": "preskače skraćivanje pre oduzimanja",
-    "example": "6/8 − 1/4: u međukoraku ostaje 6/8",
-    "condition": "umanjeni razlomak može da se skrati na imenilac umanjioca",
+    "description": "preskače pojednostavljivanje pre oduzimanja",
+    "example": "6/8 − 1/4: u međukoraku ostaje 6/8; 3 1/2 − 2 3/2: ostaje 2 3/2",
+    "condition": "prvi razlomak može da se skrati na imenilac drugog, ili mešoviti broj ima nepravi razlomljeni deo",
     "source": "Ekspertski prostor znanja, katalog grešaka; DeCarlo 2011",
     "weight": 1.0
   },
@@ -40,7 +40,7 @@
     "skill": "V3",
     "description": "pri skraćivanju deli samo brojilac",
     "example": "6/8 − 1/4 → 3/8 − 1/4 = 1/8",
-    "condition": "umanjeni razlomak može da se skrati na imenilac umanjioca",
+    "condition": "prvi razlomak može da se skrati na imenilac drugog",
     "source": "Ekspertski prostor znanja, katalog grešaka",
     "weight": 1.0
   },

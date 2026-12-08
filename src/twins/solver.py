@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from math import gcd
 
-from .bugs import BUGS, BUGS_BY_SKILL, FALLBACK
+from .bugs import BUGS, BUGS_BY_SKILL, FALLBACK, improper_mixed_operand, reduce_before_applies
 from .fraction import Number, canonical, grade, is_reduced_form, make, to_text, value
 from .skills import SKILLS
 
@@ -125,14 +125,20 @@ class ConvertWhole(Step):
 
 
 class SimplifyBefore(Step):
-    name, label = "simplify_before", "skrati pre oduzimanja"
+    """V3: (a) skraćivanje prvog razlomka na imenilac drugog (6/8 − 1/4 -> 3/4 − 1/4) ili
+    (b) sređivanje nepravog razlomljenog dela mešovitog umanjioca (2 3/2 -> 3 1/2).
+    Međukorak je skraćeni prvi razlomak, odnosno sređeni umanjilac."""
+
+    name, label = "simplify_before", "pojednostavi pre oduzimanja"
 
     def skills(self, s):
-        if s.n1 <= 0 or s.n2 <= 0 or s.d1 == s.d2 or s.d1 % s.d2 != 0:
-            return []
-        return ["V3"] if s.n1 % (s.d1 // s.d2) == 0 else []
+        return ["V3"] if (improper_mixed_operand(s) or reduce_before_applies(s)) else []
 
     def rule(self, s):
+        side = improper_mixed_operand(s)
+        if side == 2:
+            w, n = s.w2 + s.n2 // s.d2, s.n2 % s.d2
+            return replace(s, w2=w, n2=n, intermediate=Number(w, n, s.d2 if n else 1))
         k = s.d1 // s.d2
         return replace(s, n1=s.n1 // k, d1=s.d2, intermediate=Number(0, s.n1 // k, s.d2))
 

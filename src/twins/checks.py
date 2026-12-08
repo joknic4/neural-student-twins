@@ -4,9 +4,9 @@ import pandas as pd
 
 from .fraction import parse, to_text
 from .iita import item_hasse, run_iita
-from .skills import SKILLS, STATE_IDS, STATE_SKILLS, hasse_edges, skills_of
+from .skills import SKILLS, STATE_IDS, STATE_SKILLS, TRANSITIONS, hasse_edges, skills_of
 from .solver import enumerate_outcomes, grade_solution, solve, solve_consistent
-from .families import make_task
+from .families import FAMILIES, FRCSUB_FAMILY, FS_FAMILIES, make_task
 
 ALL = set(SKILLS)
 
@@ -30,6 +30,7 @@ BUG_EXAMPLES = [
     ("V2_ignore_fraction", "subtract", (3, 7, 8), (2, 0, 1), {"V2"}, "1", None),
     ("V3_skip_simplify", "subtract", (0, 6, 8), (0, 1, 4), {"V3"}, "1/2", "6/8"),
     ("V3_numerator_only", "subtract", (0, 6, 8), (0, 1, 4), {"V3"}, "1/8", "3/8"),
+    ("V3_skip_simplify", "subtract", (3, 1, 2), (2, 3, 2), {"V3"}, "0", "2 3/2"),
     ("V4_subtract_denominators", "subtract", (0, 3, 4), (0, 1, 8), {"V4"}, "-1/2", None),
     ("V4_larger_denominator", "subtract", (0, 3, 4), (0, 1, 8), {"V4", "V8"}, "2/8", None),
     ("V4_denominator_without_numerator", "expand", (0, 3, 4), (0, 1, 8), {"V4"}, "3/8", None),
@@ -42,16 +43,24 @@ BUG_EXAMPLES = [
     ("V8_reduce_numerator_only", "subtract", (0, 5, 8), (0, 1, 8), {"V8"}, "2/8", None),
 ]
 
-# Provera 6: objašnjenja očekivanih razlika automatskog Q-reda i originalne Q-matrice.
+# Provera 6: objašnjenja razlika automatskog Q-reda i originalne Q-matrice.
 FRCSUB_NOTES = {
-    ("Z4", "V3"): "Original beleži V3 zbog nepravog razlomka 3/2 u umanjiocu. Ovde je V3 "
-                  "skraćivanje pre oduzimanja, a 1/2 − 3/2 rešava pozajmljivanje (V5).",
-    ("Z19", "V3"): "Original beleži V3 zbog nepravog razlomka 4/3 u umanjiocu. Ovde se on "
-                   "rešava pretvaranjem celine (V1) i pozajmljivanjem (V5), bez skraćivanja.",
-    ("Z20", "V3"): "Original beleži V3 zbog nepravog razlomka 5/3 u umanjiocu. Ovde se on "
-                   "rešava dvostrukim pozajmljivanjem (V5), bez skraćivanja.",
+    ("Z4", "V5"): "Posle sređivanja umanjioca (2 3/2 → 3 1/2) razlika je 3 1/2 − 3 1/2, "
+                  "pa pozajmljivanje nije potrebno.",
     ("Z10", "V6"): "Posle pozajmljivanja 16/12 − 7/12, a 16 − 7 traži pozajmicu između cifara. "
                    "Original V6 beleži samo u zadacima 1 i 18.",
+    ("Z11", "V3"): "Umanjilac 2 4/3 ima nepravi razlomljeni deo, pa ga V3 sređuje u 3 1/3. "
+                   "Original ovde ne beleži V3, iako ga beleži za isti oblik u Z4, Z19 i Z20.",
+    ("Z11", "V5"): "Posle sređivanja razlika je 4 1/3 − 3 1/3, pa pozajmljivanje nije potrebno.",
+    ("Z19", "V5"): "Ceo broj se piše kao 3 3/3 (V1), a umanjilac se sređuje u 2 1/3 (V3), "
+                   "pa pozajmljivanje nije potrebno.",
+}
+
+# Provera 12: originali čiji automatski Q-red nije jednak Q-redu njihove familije.
+FRCSUB_FAMILY_EXCEPTIONS = {
+    "Z4": "sam original ne traži pozajmljivanje; familija FS03 uzima instance koje ga traže (kao Z20)",
+    "Z10": "original traži i V6; instance familije FS08 su bez pozajmice između cifara",
+    "Z11": "posle sređivanja umanjioca original traži V3, a ne V5; njegova struktura nije deo FS09",
 }
 
 
@@ -180,3 +189,70 @@ def dataset_diagnostic(tasks_df, responses_df, students_df):
     expected = [int(skill in skills_of(state[s]))
                 for s, skill in zip(rows["student_id"], rows["task_id"].map(diag))]
     return int((rows["correct"].to_numpy() != np.array(expected)).sum())
+
+
+# ---------------------------------------------------------------- provere 9–12 (familije)
+
+def solves(state, q):
+    return set(q) <= set(state)
+
+
+def transition_coverage(families=None):
+    """Za svaki prelaz K → K + v: familije koje stanje posle prelaza rešava, a stanje pre ne."""
+    families = FAMILIES if families is None else families
+    rows = []
+    for u, v, skill in TRANSITIONS:
+        before, after = STATE_SKILLS[u], STATE_SKILLS[v]
+        covering = [f.id for f in families if solves(after, f.target) and not solves(before, f.target)]
+        rows.append({"prelaz": f"{u} → {v}", "nova veština": skill,
+                     "familije": ", ".join(covering) or "-", "pokriven": bool(covering)})
+    return pd.DataFrame(rows)
+
+
+def state_separation(families=None):
+    """Broj različitih obrazaca (rešava / ne rešava po familijama) među 26 stanja."""
+    families = FAMILIES if families is None else families
+    patterns = {}
+    for state_id in STATE_IDS:
+        key = tuple(solves(STATE_SKILLS[state_id], f.target) for f in families)
+        patterns.setdefault(key, []).append(state_id)
+    return len(patterns), [ids for ids in patterns.values() if len(ids) > 1]
+
+
+def family_sizes(tasks_df, min_train, min_test):
+    counts = tasks_df.groupby(["family", "split"]).size().unstack(fill_value=0)
+    rows = []
+    for f in FAMILIES:
+        train = int(counts.loc[f.id].get("train", 0)) if f.id in counts.index else 0
+        test = int(counts.loc[f.id].get("test", 0)) if f.id in counts.index else 0
+        rows.append({"familija": f.id, "trening": train, "test": test,
+                     "prošlo": train >= min_train and test >= min_test})
+    return pd.DataFrame(rows)
+
+
+def frcsub_membership(frcsub_tasks):
+    """Svaki original pripada tačno jednoj FS familiji; Q-red jednak Q-redu familije."""
+    by_family = {}
+    for f in FS_FAMILIES:
+        for z in f.sources:
+            by_family.setdefault(z, []).append(f.id)
+    rows = []
+    for task in sorted(frcsub_tasks, key=lambda t: int(t.frcsub_item[1:])):
+        z = task.frcsub_item
+        family = FRCSUB_FAMILY.get(z)
+        target = next(f.target for f in FS_FAMILIES if f.id == family) if family else set()
+        same = set(task.q) == target
+        rows.append({
+            "zadatak": z, "tekst": task.text, "familija": family or "-",
+            "broj familija": len(by_family.get(z, [])),
+            "Q zadatka": ", ".join(sorted(task.q)), "Q familije": ", ".join(sorted(target)),
+            "isti Q": same,
+            "napomena": "" if same else FRCSUB_FAMILY_EXCEPTIONS.get(z, "neobjašnjena razlika"),
+        })
+    return pd.DataFrame(rows)
+
+
+def frcsub_membership_ok(table):
+    one_family = (table["broj familija"] == 1).all()
+    explained = (table["isti Q"] | table["zadatak"].isin(FRCSUB_FAMILY_EXCEPTIONS)).all()
+    return bool(one_family and explained)

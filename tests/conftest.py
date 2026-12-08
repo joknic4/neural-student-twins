@@ -6,6 +6,7 @@ import pytest
 import yaml
 
 from twins.families import FAMILIES, generate_diagnostic, generate_family, generate_frcsub
+from twins.generate import _number_ladder
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,9 +17,12 @@ def config():
 
 
 @pytest.fixture(scope="session")
-def family_tasks(config):
+def family_tasks(config, frcsub_tasks, diagnostic_tasks):
+    # Kao u generatoru: instance ne smeju da budu jednake originalima ni D zadacima.
+    exclude = {t.text for t in frcsub_tasks + diagnostic_tasks}
     rng = np.random.default_rng(7)
-    return {f.id: generate_family(f, rng, config["numbers"], 8) for f in FAMILIES}
+    return {f.id: generate_family(f, rng, _number_ladder(config, f)[0], 8, exclude)
+            for f in FAMILIES}
 
 
 @pytest.fixture(scope="session")

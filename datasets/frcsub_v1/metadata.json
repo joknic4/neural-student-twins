@@ -2,9 +2,9 @@
   "name": "frcsub_v1",
   "seed": 2026,
   "diagnostic_seed": 1984,
-  "git_commit": "498a53426ae366cf2653b13323016da0dc00b8d9",
+  "git_commit": "4ded6cdaa6d3f0372eb210c2653198cb1ebba095",
   "git_uncommitted_changes": true,
-  "created": "2026-12-07T21:43:49",
+  "created": "2026-12-08T19:41:34",
   "config": {
     "name": "frcsub_v1",
     "seed": 2026,
@@ -13,6 +13,8 @@
     "tasks_per_student": 40,
     "test_tasks_per_student": 12,
     "tasks_per_family": 200,
+    "min_train_per_family": 50,
+    "min_test_per_family": 10,
     "test_fraction": 0.15,
     "diagnostic_per_skill": 4,
     "strategy": "B",
@@ -36,6 +38,28 @@
       ],
       "f2_denominator_max": 99
     },
+    "numbers_extended": {
+      "denominators": [
+        2,
+        20
+      ],
+      "wholes": [
+        1,
+        9
+      ]
+    },
+    "family_numbers": {
+      "DP2": {
+        "denominators": [
+          11,
+          20
+        ],
+        "numerators": [
+          10,
+          19
+        ]
+      }
+    },
     "noise": {
       "type": "none",
       "slip": 0.0,
@@ -49,15 +73,15 @@
     }
   },
   "rows": {
-    "tasks": 1771,
+    "tasks": 3324,
     "students": 5200,
     "responses": 540800
   },
   "tasks_by_split": {
     "diagnostic": 32,
     "frcsub": 20,
-    "test": 258,
-    "train": 1461
+    "test": 491,
+    "train": 2781
   },
   "responses_by_split": {
     "diagnostic": 166400,

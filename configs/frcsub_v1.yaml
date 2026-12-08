@@ -6,7 +6,9 @@ diagnostic_seed: 1984       # poseban seed: dijagnostički test ostaje isti i ka
 students_per_state: 200
 tasks_per_student: 40
 test_tasks_per_student: 12   # odgovori na test zadatke, samo za evaluaciju (nikad u treningu)
-tasks_per_family: 200       # najviše jedinstvenih zadataka po familiji F1–F12
+tasks_per_family: 200       # najviše jedinstvenih zadataka po familiji (FS01–FS15, DP1–DP3)
+min_train_per_family: 50    # najmanje jedinstvenih zadataka u train delu svake familije
+min_test_per_family: 10     # najmanje jedinstvenih zadataka u test delu svake familije
 test_fraction: 0.15
 diagnostic_per_skill: 4
 strategy: B
@@ -15,8 +17,15 @@ bug_weights: uniform
 numbers:
   denominators: [2, 12]
   wholes: [1, 5]
-  f2_numerators: [10, 98]   # samo F2 i D6: dvocifreni brojioci
+  f2_numerators: [10, 98]   # samo D6: dvocifreni brojioci
   f2_denominator_max: 99
+numbers_extended:           # kad familija nema dovoljno zadataka: prvo imenioci, pa celi delovi
+  denominators: [2, 20]
+  wholes: [1, 9]
+family_numbers:             # opsezi koji važe samo za jednu familiju
+  DP2:
+    denominators: [11, 20]
+    numerators: [10, 19]
 noise:            # v1: isključeno, struktura postoji za kasnije
   type: none      # kasnije: slip, inconsistency, omit
   slip: 0.0

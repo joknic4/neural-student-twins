@@ -90,7 +90,7 @@ def make_students(config, rng):
 
 def assign_tasks(train_by_family, count, rng):
     """`count` zadataka iz train dela, ravnomerno po familijama, bez ponavljanja."""
-    families = sorted(train_by_family, key=lambda f: int(f[1:]))
+    families = sorted(train_by_family)
     base, extra = divmod(count, len(families))
     bonus = set(rng.choice(families, size=extra, replace=False)) if extra else set()
     chosen = []

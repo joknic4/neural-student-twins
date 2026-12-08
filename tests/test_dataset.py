@@ -64,8 +64,8 @@ def test_train_covers_all_families(dataset):
     family = tasks.set_index("task_id")["family"]
     train = responses[responses["split"] == "train"]
     counts = train.assign(family=train["task_id"].map(family)).groupby(["student_id", "family"]).size()
-    assert counts.unstack().shape[1] == 12
-    assert counts.between(3, 4).all()
+    assert counts.unstack().shape[1] == 18
+    assert counts.between(2, 3).all()
 
 
 def test_roundtrip(dataset):
