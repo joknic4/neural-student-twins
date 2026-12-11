@@ -44,9 +44,17 @@ Izveštaj prikazuje familije zadataka, rad rešavača korak po korak za učenike
 
 Kod: `src/twins/` · Notebookovi: `05_frcsub_dataset_build.ipynb`, `06_frcsub_dataset_showcase.ipynb` · Dataset: `datasets/frcsub_v1/` · Dokument: `Generator_zadataka_i_dataset_blizanaca.pdf`
 
+## Nedelja 6 · Prvi neuronski blizanac (transformer)
+
+Napravljena je prva neuronska mreža blizanaca: mali decoder-only transformer (oko 0,8 miliona parametara), napisan od nule u PyTorch-u. Jedna mreža glumi učenika iz bilo kog od 26 stanja: dobija stanje znanja (8 bitova) i zadatak, a piše trag rešavanja, odnosno međurezultate i konačan odgovor, kao učenik. Mreža ne dobija greške koje je učenik izabrao, nego sama uči koje greške prave učenici iz datog stanja, pa uzorkovanjem isto stanje može da da različite greške.
+
+Na zadacima koje nikad nije videla mreža je tačna ili netačna isto kao generator u 93% slučajeva, a njen odgovor je jedan od mogućih odgovora za dato stanje u 86%. Na originalnih 20 FrcSub zadataka rezultati su slični. Najslabija je aritmetika sa većim brojevima (zajednički imenilac, množenje), pa su najslabija stanja sa najviše veština. Dijagnostički test ima vrste zadataka kojih nema u treningu, pa je provera preko njega za sada slabija.
+
+Kod: `src/twins/nn/`, `scripts/train_twin.py` · Notebook: `07_twin_transformer.ipynb` · Model: `models/frcsub_v1_transformer/`
+
 ## Sledeći koraci
 
-1. Treniranje neuronskih mreža (blizanaca) na trening delu dataseta.
-2. Evaluacija na test zadacima i dijagnostičkom testu: odgovori po stanju, zatim struktura (IITA).
-3. Poređenje sa realnim FrcSub podacima i uključivanje šuma (v2).
+1. Poređenje sa GRU mrežom i raspodela grešaka koje blizanci daju uzorkovanjem, po stanju.
+2. Uključivanje vrsta zadataka iz dijagnostičkog testa u trening, pa provera blizanaca preko dijagnostičkog testa i IITA.
+3. Šum i neviđena stanja, zatim poređenje sa realnim FrcSub podacima.
 4. Isti postupak na druga dva domena (oduzimanje celih brojeva, verovatnoća).
