@@ -50,11 +50,13 @@ Napravljena je prva neuronska mreža blizanaca: mali decoder-only transformer (o
 
 Na zadacima koje nikad nije videla mreža je tačna ili netačna isto kao generator u 93% slučajeva, a njen odgovor je jedan od mogućih odgovora za dato stanje u 86%. Na originalnih 20 FrcSub zadataka rezultati su slični. Najslabija je aritmetika sa većim brojevima (zajednički imenilac, množenje), pa su najslabija stanja sa najviše veština. Dijagnostički test ima vrste zadataka kojih nema u treningu, pa je provera preko njega za sada slabija.
 
-Kod: `src/twins/nn/`, `scripts/train_twin.py` · Notebook: `07_twin_transformer.ipynb` · Model: `models/frcsub_v1_transformer/`
+Na osnovu analize grešaka prve mreže napravljena je druga verzija dataseta i mreže. Zajednički imenilac je ograničen na opseg kakav imaju originalni FrcSub zadaci, jer su preveliki brojevi otežavali učenje računa. Dodati su trening zadaci istih vrsta kao u dijagnostičkom testu, da mreža uči i njih, dok sam dijagnostički test ostaje neviđen. Teži zadaci se više vežbaju, a stanja kojima je potreban složeniji račun dobila su više učenika. Model se sada bira po tome koliko često ceo trag rešavanja odgovara nekom mogućem tragu za dato stanje. Rezultati druge verzije prikazani su u istom notebooku.
+
+Kod: `src/twins/nn/`, `scripts/train_twin.py`, `scripts/build_dataset.py` · Notebook: `07_twin_transformer.ipynb` · Dataset: `datasets/frcsub_v2/` · Modeli: `models/frcsub_v1_transformer/`, `models/frcsub_v2_transformer/`
 
 ## Sledeći koraci
 
 1. Poređenje sa GRU mrežom i raspodela grešaka koje blizanci daju uzorkovanjem, po stanju.
-2. Uključivanje vrsta zadataka iz dijagnostičkog testa u trening, pa provera blizanaca preko dijagnostičkog testa i IITA.
+2. Provera blizanaca preko dijagnostičkog testa i IITA.
 3. Šum i neviđena stanja, zatim poređenje sa realnim FrcSub podacima.
 4. Isti postupak na druga dva domena (oduzimanje celih brojeva, verovatnoća).

@@ -12,7 +12,7 @@ import pandas as pd
 from ..bugs import BUGS_BY_SKILL, FALLBACK
 from ..fraction import to_text
 from ..skills import skills_of
-from ..solver import enumerate_outcomes, solve_consistent
+from ..solver import enumerate_outcomes, expert_solution, solve_consistent
 from .generate import generate_batch
 from .serialize import completion_text, normalize, parse_output, prompt_text, trace_segments
 from .serialize import grade_output, state_bits
@@ -55,6 +55,19 @@ def possible_outcomes(task, state_id):
     return _POSSIBLE[key]
 
 
+def generator_answer(task):
+    """Odgovor koji generator daje za učenika sa svim veštinama (npr. 7/6, a ne 1 1/6)."""
+    return normalize(to_text(expert_solution(task).answer))
+
+
+def add_generator_match(result, tasks):
+    """Dodaje kolonu exact_generator već sačuvanom rezultatu (bez ponovnog generisanja)."""
+    result = result.copy()
+    result["exact_generator"] = [a == generator_answer(tasks[t])
+                                 for a, t in zip(result["answer"], result["task_id"])]
+    return result
+
+
 def evaluate_pairs(model, tokenizer, frame, tasks, mode="greedy", batch_size=512):
     """Greedy izlaz mreže za svaki jedinstven par (stanje, zadatak) iz frame-a i metrike po paru."""
     pairs = frame.drop_duplicates(["state_id", "task_id"])[
@@ -75,6 +88,7 @@ def evaluate_pairs(model, tokenizer, frame, tasks, mode="greedy", batch_size=512
             "answer_possible": answer in answers if answer is not None else False,
             "trace_possible": output in traces,
             "exact_correct": answer == to_text(task.correct),
+            "exact_generator": answer == generator_answer(task),
         })
     result = pd.concat([pairs, pd.DataFrame(rows)], axis=1)
     result["grade_match"] = result["net_correct"] == result["correct"]
@@ -88,13 +102,21 @@ def summarize(result):
                 for k, v in result.groupby(group)}
 
     full = result[result["state_id"] == FULL_STATE]
+    per_state = result.groupby("state_id")[METRICS].mean()
     return {
         "overall": {m: round(float(result[m].mean()), 4) for m in METRICS} | {"pairs": int(len(result))},
+        # Prosek po stanju: svako stanje ista težina (stanja mogu imati različit broj parova).
+        "state_mean": {m: round(float(per_state[m].mean()), 4) for m in METRICS},
         "by_state": table("state_id"),
         "by_family": table("family"),
+        # Sanity: stanje sa svim veštinama. Glavna mera je poklapanje sa odgovorom koji
+        # generator daje za takvog učenika (npr. 7/6); kanonski zapis (1 1/6) je dodatno.
         "sanity_full_state": {
-            "overall": round(float(full["exact_correct"].mean()), 4) if len(full) else None,
-            "by_family": {str(k): round(float(v["exact_correct"].mean()), 4)
+            "overall": round(float(full["exact_generator"].mean()), 4) if len(full) else None,
+            "by_family": {str(k): round(float(v["exact_generator"].mean()), 4)
                           for k, v in full.groupby("family")},
+            "canonical_overall": round(float(full["exact_correct"].mean()), 4) if len(full) else None,
+            "canonical_by_family": {str(k): round(float(v["exact_correct"].mean()), 4)
+                                    for k, v in full.groupby("family")},
         },
     }

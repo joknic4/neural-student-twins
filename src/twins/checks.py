@@ -6,7 +6,7 @@ from .fraction import parse, to_text
 from .iita import item_hasse, run_iita
 from .skills import SKILLS, STATE_IDS, STATE_SKILLS, TRANSITIONS, hasse_edges, skills_of
 from .solver import enumerate_outcomes, grade_solution, solve, solve_consistent
-from .families import FAMILIES, FRCSUB_FAMILY, FS_FAMILIES, make_task
+from .families import FAMILIES, FRCSUB_FAMILY, FS_FAMILIES, families_for, make_task, within_limits
 
 ALL = set(SKILLS)
 
@@ -155,10 +155,23 @@ def frcsub_comparison(tasks, qmatrix):
     return pd.DataFrame(rows)
 
 
-def oracle_iita(responses_df, tasks_df):
-    """IITA nad odgovorima na dijagnostičkom testu; vraća (ivice, klase, očekivane ivice)."""
+def balanced_students(students_df):
+    """Isti broj učenika iz svakog stanja (najmanji broj po stanju, prvi po redu)."""
+    per_state = int(students_df["state_id"].value_counts().min())
+    return set(students_df.groupby("state_id", sort=False).head(per_state)["student_id"])
+
+
+def oracle_iita(responses_df, tasks_df, students_df=None):
+    """IITA nad odgovorima na dijagnostičkom testu; vraća (ivice, klase, očekivane ivice).
+
+    Ako je zadat students_df, koristi se balansiran uzorak (isti broj učenika po stanju):
+    IITA dozvoljava malo kontraprimera kao šum, pa stanja sa više učenika ne smeju da
+    pomere rezultat. Kad sva stanja imaju isti broj učenika, uzorak je ceo dataset.
+    """
     diag = tasks_df[tasks_df["split"] == "diagnostic"].sort_values("task_id")
     rows = responses_df[responses_df["task_id"].isin(diag["task_id"])]
+    if students_df is not None:
+        rows = rows[rows["student_id"].isin(balanced_students(students_df))]
     matrix = rows.pivot(index="student_id", columns="task_id", values="correct")[diag["task_id"]]
     _, implications, _ = run_iita(matrix.to_numpy())
     edges, classes = item_hasse(implications, list(diag["diag_skill"]))
@@ -219,14 +232,22 @@ def state_separation(families=None):
     return len(patterns), [ids for ids in patterns.values() if len(ids) > 1]
 
 
-def family_sizes(tasks_df, min_train, min_test):
+def family_sizes(tasks_df, min_train, min_test, families=None, family_min=None):
+    """Broj trening i test zadataka po familiji i da li je iznad minimuma.
+
+    `family_min` (iz configa) može da zada drugačiji minimum za pojedinu familiju.
+    """
     counts = tasks_df.groupby(["family", "split"]).size().unstack(fill_value=0)
+    family_min = family_min or {}
     rows = []
-    for f in FAMILIES:
+    for f in families or FAMILIES:
         train = int(counts.loc[f.id].get("train", 0)) if f.id in counts.index else 0
         test = int(counts.loc[f.id].get("test", 0)) if f.id in counts.index else 0
+        need_train = family_min.get(f.id, {}).get("train", min_train)
+        need_test = family_min.get(f.id, {}).get("test", min_test)
         rows.append({"familija": f.id, "trening": train, "test": test,
-                     "prošlo": train >= min_train and test >= min_test})
+                     "minimum": f"{need_train} + {need_test}",
+                     "prošlo": train >= need_train and test >= need_test})
     return pd.DataFrame(rows)
 
 
@@ -256,3 +277,76 @@ def frcsub_membership_ok(table):
     one_family = (table["broj familija"] == 1).all()
     explained = (table["isti Q"] | table["zadatak"].isin(FRCSUB_FAMILY_EXCEPTIONS)).all()
     return bool(one_family and explained)
+
+
+# ---------------------------------------------------------------- sve provere odjednom
+
+def run_all_checks(config, tasks_df, students_df, responses_df, qmatrix, pytest_result=None):
+    """Provere 1–12 (kao u notebooku 05) i dve provere granica za dataset iz configa.
+
+    Vraća listu rečnika {id, description, result, passed} za checks.json.
+    """
+    from .generate import tasks_from_frame
+    families = families_for(config)
+    task_objects = tasks_from_frame(tasks_df)
+    results = []
+
+    def add(check_id, description, result, passed):
+        results.append({"id": check_id, "description": description, "result": result,
+                        "passed": bool(passed)})
+
+    if pytest_result is not None:
+        add("pytest", "svi automatski testovi", pytest_result[0], pytest_result[1])
+    c1 = check_pdf_example()
+    add("1", "primer 4 1/4 − 2 3/4 za učenike A–D", ", ".join(c1["dobijeno"]), c1["prošlo"].all())
+    c2 = check_bug_examples()
+    add("2", "svaka greška daje odgovor iz PDF primera", f"{int(c2['prošlo'].sum())} od {len(c2)}",
+        c2["prošlo"].all())
+    c3 = check_roundtrip(tasks_df, responses_df)
+    add("3", "parse(to_text(x)) == x za zadatke i odgovore", f"{c3} grešaka", c3 == 0)
+    c4a, c4b = conjunctive_violations(task_objects), dataset_conjunctive(tasks_df, responses_df, students_df)
+    add("4", "tačno akko Q-red ⊆ stanje (iscrpno i na datasetu)", f"{len(c4a)} + {c4b} odstupanja",
+        not c4a and c4b == 0)
+    diagnostic = [t for t in task_objects if t.split == "diagnostic"]
+    c5a, c5b = diagnostic_violations(diagnostic), dataset_diagnostic(tasks_df, responses_df, students_df)
+    add("5", "dijagnostički zadatak za v tačan akko v ∈ stanje", f"{len(c5a)} + {c5b} odstupanja",
+        not c5a and c5b == 0)
+    frcsub = [t for t in task_objects if t.split == "frcsub"]
+    c6 = frcsub_comparison(frcsub, qmatrix)
+    add("6", "FrcSub 20: automatski Q-red naspram originala, razlike objašnjene",
+        f"{int(c6['poklapa se'].sum())} od 20 isto, ostale objašnjene",
+        (c6["poklapa se"] | (c6["objašnjenje"] != "")).all())
+    edges, _, expected = oracle_iita(responses_df, tasks_df, students_df)
+    raw, _, _ = oracle_iita(responses_df, tasks_df)
+    per_state = int(students_df["state_id"].value_counts().min())
+    add("7", "oracle IITA vraća 10 strelica Haseovog dijagrama (balansirano po stanju)",
+        f"{len(edges & expected)} od {len(expected)} strelica, {len(edges - expected)} viška "
+        f"({per_state} učenika po stanju); svi učenici: {len(raw & expected)} od {len(expected)}, "
+        f"{len(raw - expected)} viška", edges == expected)
+    add("8", "šum isključen: answer == answer_clean", "da" if noise_off(responses_df) else "ne",
+        noise_off(responses_df))
+    fs = [f for f in families if f.id.startswith("FS")]
+    cov_fs = int(transition_coverage(fs)["pokriven"].sum())
+    cov_all = int(transition_coverage(families)["pokriven"].sum())
+    add("9", "svaki od 47 prelaza ima familiju koja ga pokriva",
+        f"samo FS {cov_fs}/47, svih {len(families)} {cov_all}/47", cov_all == len(TRANSITIONS))
+    sep_fs, _ = state_separation(fs)
+    sep_all, _ = state_separation(families)
+    add("10", "svih 26 stanja se razlikuje po obrascu rešavanja familija",
+        f"samo FS {sep_fs}/26, svih {len(families)} {sep_all}/26", sep_all == len(STATE_IDS))
+    c11 = family_sizes(tasks_df, config["min_train_per_family"], config["min_test_per_family"],
+                       families, config.get("family_min"))
+    add("11", "svaka familija ima dovoljno trening i test zadataka",
+        f"{int(c11['prošlo'].sum())} od {len(c11)} familija", c11["prošlo"].all())
+    c12 = frcsub_membership(frcsub)
+    add("12", "svaki FrcSub zadatak u tačno jednoj FS familiji, isti Q (uz izuzetke)",
+        f"{int(c12['isti Q'].sum())} od 20 isti Q, ostali objašnjeni", frcsub_membership_ok(c12))
+    generated = [t for t in task_objects if t.split in ("train", "test")]
+    outside = [t.task_id for t in generated if not within_limits(t, config.get("limits"))]
+    add("13", "granice iz configa (zajednički imenilac, proizvod kod convert)",
+        f"{len(outside)} zadataka izvan granica", not outside)
+    fixed = {t.text for t in task_objects if t.split in ("diagnostic", "frcsub")}
+    overlap = [t.task_id for t in generated if t.text in fixed]
+    add("14", "nijedan trening/test zadatak nije jednak dijagnostičkom ili FrcSub zadatku",
+        f"{len(overlap)} preklapanja", not overlap)
+    return results

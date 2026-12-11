@@ -51,12 +51,28 @@ def prompt_text(bits, task):
     return f"{STATE} {state_text(bits)} {TASK} {KIND_TOKENS[task.kind]} {task_text(task)} {ANSWER}"
 
 
-def trace_segments(trace, answer):
+# Pravila zapisa segmenta po nivou detalja i koraku rešavanja.
+# Nivo "basic" je zapis međurezultata kakav je u tragu. Kasnije razlaganje računa
+# (npr. "3/4=15/20" kod zajedničkog imenioca) dodaje se kao novi nivo:
+#     STEP_FORMATTERS["detailed"] = {"common_denominator": funkcija(step, task) -> str}
+# bez menjanja ostatka koda. Koraci bez pravila uvek koriste osnovni zapis.
+STEP_FORMATTERS = {"basic": {}}
+
+
+def format_step(step, task=None, detail="basic"):
+    """Tekst jednog segmenta traga za dati korak rešavanja."""
+    formatter = STEP_FORMATTERS.get(detail, {}).get(step["step"])
+    if formatter is None:
+        return normalize(step["result"])
+    return formatter(step, task)
+
+
+def trace_segments(trace, answer, task=None, detail="basic"):
     """Međurezultati iz traga; ako poslednji nije odgovor, odgovor se dopisuje.
 
     Vraća (segmenti, da li je odgovor dopisan).
     """
-    segments = [normalize(step["result"]) for step in trace]
+    segments = [format_step(step, task, detail) for step in trace]
     answer = normalize(answer)
     if not segments or segments[-1] != answer:
         return segments + [answer], True
@@ -68,9 +84,9 @@ def completion_text(segments):
     return " " + SEPARATOR.join(segments) + f" {EOS}"
 
 
-def serialize(bits, task, trace, answer):
+def serialize(bits, task, trace, answer, detail="basic"):
     """Ceo niz za jedan red dataseta. Vraća (tekst, da li je odgovor dopisan)."""
-    segments, appended = trace_segments(trace, answer)
+    segments, appended = trace_segments(trace, answer, task, detail)
     return prompt_text(bits, task) + completion_text(segments), appended
 
 

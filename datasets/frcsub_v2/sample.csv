@@ -1,0 +1,201 @@
+student_id,state_id,task_id,family,split,text,correct_answer,answer,intermediate,value_ok,form_ok,correct,bugs,trace
+st00013,s0,FS06_0154,FS06,train,5 − 2 10/11,2 1/11,10/11,,False,True,0,"V2_ignore_whole, V7_add_instead",separate_wholes: V2_ignore_whole -> 0 − 10/11 | subtract_numerators: V7_add_instead -> 10/11
+st00029,s0,FS02_0157,FS02,train,3/4 − 5/8,1/8,-8/4,,False,False,0,"V4_subtract_denominators, V7_add_instead, V8_leave_unreduced",common_denominator: V4_subtract_denominators -> 3/(-4) − 5/(-4) | subtract_numerators: V7_add_instead -> 8/(-4) | reduce_result: V8_leave_unreduced -> -8/4
+st00088,s0,FS08_0153,FS08,train,5 7/12 − 1 9/12,3 5/6,8/12,,False,False,0,"V2_ignore_whole, V7_add_instead, V8_reduce_numerator_only",separate_wholes: V2_ignore_whole -> 7/12 − 9/12 | subtract_numerators: V7_add_instead -> 16/12 | reduce_result: V8_reduce_numerator_only -> 8/12
+st00088,s0,FS15_0134,FS15,train,3 − 1 10/9,8/9,10/9,,False,True,0,"V2_ignore_whole, V7_add_instead",separate_wholes: V2_ignore_whole -> 0 − 10/9 | subtract_numerators: V7_add_instead -> 10/9
+st00161,s0,D5_01,D5,diagnostic,Napiši 3 2/5 tako da ceo deo bude za 1 manji,2 7/5,2 12/5,,False,False,0,V5_add_ten,borrow_number: V5_add_ten -> 2 12/5
+st00180,s0,D2_02,D2,diagnostic,2 1/10 − 2,1/10,0,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 2 − 2
+st00232,s1,DP1_0050,DP1,train,Napiši 6 kao razlomak sa imeniocem 4,24/4,24/4,,True,True,1,,convert_number: correct -> 24/4
+st00236,s1,D2_01,D2,diagnostic,3 7/8 − 2,1 7/8,7/8,,False,True,0,V2_ignore_whole,separate_wholes: V2_ignore_whole -> 7/8 − 0
+st00256,s1,FS05_0180,FS05,train,2/8 − 1/8,1/8,3/8,,False,True,0,V7_add_instead,subtract_numerators: V7_add_instead -> 3/8
+st00266,s1,DG2_0177,DG2,train,Proširi 1/2 na zajednički imenilac sa 3/11,11/22,1/11,,False,False,0,V4_larger_denominator,expand_fraction: V4_larger_denominator -> 1/11
+st00400,s1,FS11_0169,FS11,train,3 1/5 − 1 2/3,1 8/15,2,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 3 − 1
+st00407,s2,DP2_0051,DP2,train,11/19 − 9/19,2/19,20/19,,False,True,0,V7_add_instead,subtract_numerators: V7_add_instead -> 20/19
+st00473,s2,D2_03,D2,diagnostic,5 6/11 − 4,1 6/11,1 6/11,,True,True,1,,separate_wholes: correct -> (5 − 4) + (6/11 − 0)
+st00528,s2,FS11_0015,FS11,train,3 1/2 − 1 3/4,1 3/4,2 4/4,,False,False,0,"V4_larger_denominator, V5_smaller_from_larger, V7_add_instead, V8_leave_unreduced",separate_wholes: correct -> (3 − 1) + (1/2 − 3/4) | common_denominator: V4_larger_denominator -> (3 − 1) + (1/4 − 3/4) | borrow_whole: V5_smaller_from_larger -> (3 − 1) + (3/4 − 1/4) | subtract_numerators: V7_add_instead -> (3 − 1) + 4/4 | reduce_result: V8_leave_unreduced -> 2 4/4
+st00533,s2,D6_02,D6,diagnostic,91/97 − 73/97,18/97,164/97,,False,True,0,V7_add_instead,subtract_numerators: V7_add_instead -> 164/97
+st00543,s2,D5_02,D5,diagnostic,Napiši 4 1/11 tako da ceo deo bude za 1 manji,3 12/11,3 11/11,,False,False,0,V5_add_ten,borrow_number: V5_add_ten -> 3 11/11
+st00586,s2,D5_04,D5,diagnostic,Napiši 4 9/11 tako da ceo deo bude za 1 manji,3 20/11,3 19/11,,False,False,0,V5_add_ten,borrow_number: V5_add_ten -> 3 19/11
+st00623,s7,D7_01,D7,diagnostic,6/7 − 4/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st00632,s7,D3_01,D3,diagnostic,6/8 − 1/4,1/2,1/8,3/8,False,True,0,"V3_numerator_only, V4_denominator_without_numerator, V8_reduce_numerator_only",simplify_before: V3_numerator_only -> 3/8 − 1/4 | common_denominator: V4_denominator_without_numerator -> 3/8 − 1/8 | subtract_numerators: correct -> 2/8 | reduce_result: V8_reduce_numerator_only -> 1/8
+st00636,s7,FS12_0018,FS12,train,5 4/10 − 5 3/10,1/10,0,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 5 − 5
+st00670,s7,FS14_0127,FS14,train,4 4/8 − 3 7/8,5/8,1,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 4 − 3
+st00695,s7,FS10_0004,FS10,train,23/12 − 11/12,1,6/12,,False,False,0,V8_reduce_numerator_only,subtract_numerators: correct -> 12/12 | reduce_result: V8_reduce_numerator_only -> 6/12
+st00716,s7,DG3_0076,DG3,test,Napiši 1 1/9 tako da ceo deo bude za 1 manji,10/9,11/9,,False,False,0,V5_add_ten,borrow_number: V5_add_ten -> 11/9
+st00719,s7,D8_04,D8,diagnostic,Skrati 3/9,1/3,3/9,,True,False,0,V8_leave_unreduced,reduce_number: V8_leave_unreduced -> 3/9
+st00803,s12,FS10_0112,FS10,train,12/11 − 1/11,1,13/11,,False,True,0,V7_add_instead,subtract_numerators: V7_add_instead -> 13/11
+st00994,s12,DP3_0166,DP3,test,12/14 − 4/7,2/7,5/14,6/14,False,True,0,"V3_numerator_only, V4_larger_denominator, V7_add_instead, V8_reduce_numerator_only",simplify_before: V3_numerator_only -> 6/14 − 4/7 | common_denominator: V4_larger_denominator -> 6/14 − 4/14 | subtract_numerators: V7_add_instead -> 10/14 | reduce_result: V8_reduce_numerator_only -> 5/14
+st01055,s17,DG4_0093,DG4,train,80/97 − 58/97,22/97,38/97,,False,True,0,V6_no_column_borrow,subtract_numerators: V6_no_column_borrow -> 38/97
+st01070,s17,DG1_0080,DG1,train,Skrati 5/15,1/3,5/15,,True,False,0,V8_leave_unreduced,reduce_number: V8_leave_unreduced -> 5/15
+st01090,s17,D8_02,D8,diagnostic,Skrati 3/6,1/2,1/6,,False,False,0,V8_reduce_numerator_only,reduce_number: V8_reduce_numerator_only -> 1/6
+st01124,s17,FS07_0098,FS07,train,3 3/11 − 3,3/11,0,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 3 − 3
+st01127,s17,FS10_0059,FS10,train,19/10 − 4/10,1 1/2,15/10,,True,False,0,V8_leave_unreduced,subtract_numerators: correct -> 15/10 | reduce_result: V8_leave_unreduced -> 15/10
+st01173,s17,D5_04,D5,diagnostic,Napiši 4 9/11 tako da ceo deo bude za 1 manji,3 20/11,4 20/11,,False,False,0,V5_no_whole_decrement,borrow_number: V5_no_whole_decrement -> 4 20/11
+st01188,s17,D2_02,D2,diagnostic,2 1/10 − 2,1/10,0,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 2 − 2
+st01206,s27,D5_04,D5,diagnostic,Napiši 4 9/11 tako da ceo deo bude za 1 manji,3 20/11,4 20/11,,False,False,0,V5_no_whole_decrement,borrow_number: V5_no_whole_decrement -> 4 20/11
+st01217,s27,DG1_0054,DG1,test,Skrati 2/12,1/6,1/12,,False,False,0,V8_reduce_numerator_only,reduce_number: V8_reduce_numerator_only -> 1/12
+st01281,s27,DP3_0107,DP3,train,2/4 − 1/2,0,1/4,2/4,False,True,0,"V3_skip_simplify, V4_denominator_without_numerator",simplify_before: V3_skip_simplify -> 2/4 − 1/2 | common_denominator: V4_denominator_without_numerator -> 2/4 − 1/4 | subtract_numerators: correct -> 1/4
+st01285,s27,FS13_0007,FS13,train,1 − 1/2,1/2,0,,False,True,0,V1_whole_over_denominator,convert_whole: V1_whole_over_denominator -> 1/2 − 1/2 | subtract_numerators: correct -> 0
+st01294,s27,FS09_0042,FS09,train,4 2/5 − 3/5,3 4/5,3 11/5,,False,False,0,"V5_add_ten, V6_no_column_borrow, V8_leave_unreduced",separate_wholes: correct -> (4 − 0) + (2/5 − 3/5) | borrow_whole: V5_add_ten -> (3 − 0) + (12/5 − 3/5) | subtract_numerators: V6_no_column_borrow -> 3 + 11/5 | reduce_result: V8_leave_unreduced -> 3 11/5
+st01329,s27,DG2_0148,DG2,test,Proširi 8/9 na zajednički imenilac sa 5/6,16/18,8/9,,True,False,0,V4_larger_denominator,expand_fraction: V4_larger_denominator -> 8/9
+st01406,s67,FS08_0138,FS08,train,2 7/12 − 1 9/12,5/6,1,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 2 − 1
+st01424,s67,D7_03,D7,diagnostic,5/9 − 4/9,1/9,1/9,,True,True,1,,subtract_numerators: correct -> 1/9
+st01539,s67,D6_04,D6,diagnostic,73/85 − 36/85,37/85,37/85,,True,True,1,,subtract_numerators: correct -> 37/85
+st01550,s67,DG1_0089,DG1,test,Skrati 6/16,3/8,3/16,,False,False,0,V8_reduce_numerator_only,reduce_number: V8_reduce_numerator_only -> 3/16
+st01587,s67,FS03_0002,FS03,train,4 2/7 − 1 13/7,1 3/7,-11/7,,False,True,0,V2_ignore_whole,separate_wholes: V2_ignore_whole -> 2/7 − 13/7 | subtract_numerators: correct -> -11/7
+st01665,s127,FS13_0153,FS13,train,2 − 2/9,1 7/9,1 7/9,,True,True,1,,convert_whole: correct -> 1 9/9 − 2/9 | subtract_numerators: correct -> 1 + 7/9
+st01735,s127,FS02_0084,FS02,train,7/8 − 3/4,1/8,4/8,,False,False,0,"V4_larger_denominator, V8_leave_unreduced",common_denominator: V4_larger_denominator -> 7/8 − 3/8 | subtract_numerators: correct -> 4/8 | reduce_result: V8_leave_unreduced -> 4/8
+st01743,s127,DP1_0015,DP1,train,Napiši 8 kao razlomak sa imeniocem 2,16/2,16/2,,True,True,1,,convert_number: correct -> 16/2
+st01779,s127,FS09_0146,FS09,train,2 1/7 − 5/7,1 3/7,2 4/7,,False,True,0,V5_smaller_from_larger,separate_wholes: correct -> (2 − 0) + (1/7 − 5/7) | borrow_whole: V5_smaller_from_larger -> (2 − 0) + (5/7 − 1/7) | subtract_numerators: correct -> 2 + 4/7
+st01839,s167,FS01_0069,FS01,train,11/8 − 3/4,5/8,4/4,,False,False,0,"V4_subtract_denominators, V8_reduce_numerator_only",common_denominator: V4_subtract_denominators -> 11/4 − 3/4 | subtract_numerators: correct -> 8/4 | reduce_result: V8_reduce_numerator_only -> 4/4
+st01841,s167,FRC_17,FrcSub,frcsub,7 3/5 − 4/5,6 4/5,7,,False,True,0,V2_ignore_fraction,separate_wholes: V2_ignore_fraction -> 7 − 0
+st01890,s167,FS10_0038,FS10,train,15/9 − 3/9,1 1/3,4/9,,False,True,0,V8_reduce_numerator_only,subtract_numerators: correct -> 12/9 | reduce_result: V8_reduce_numerator_only -> 4/9
+st01915,s167,FRC_07,FrcSub,frcsub,3 − 2 1/5,4/5,-1/5,,False,True,0,V2_ignore_whole,separate_wholes: V2_ignore_whole -> 0 − 1/5 | subtract_numerators: correct -> -1/5
+st01921,s167,D1_02,D1,diagnostic,Napiši 2 kao razlomak sa imeniocem 4,8/4,8/4,,True,True,1,,convert_number: correct -> 8/4
+st02025,s267,FS10_0046,FS10,train,11/10 − 1/10,1,10/10,,True,False,0,V8_leave_unreduced,subtract_numerators: correct -> 10/10 | reduce_result: V8_leave_unreduced -> 10/10
+st02028,s267,FRC_09,FrcSub,frcsub,3 7/8 − 2,1 7/8,1 7/8,,True,True,1,,separate_wholes: correct -> (3 − 2) + (7/8 − 0)
+st02028,s267,FRC_19,FrcSub,frcsub,4 − 1 4/3,1 2/3,-1,1 4/3,False,True,0,"V1_whole_over_denominator, V3_skip_simplify",separate_wholes: correct -> (4 − 1) + (0 − 4/3) | convert_whole: V1_whole_over_denominator -> (0 − 1) + (4/3 − 4/3) | simplify_before: V3_skip_simplify -> (0 − 1) + (4/3 − 4/3) | subtract_numerators: correct -> (0 − 1) + 0
+st02040,s267,D1_04,D1,diagnostic,Napiši 1 kao razlomak sa imeniocem 10,10/10,1/10,,False,False,0,V1_whole_over_denominator,convert_number: V1_whole_over_denominator -> 1/10
+st02063,s267,FRC_08,FrcSub,frcsub,2/3 − 2/3,0,0,,True,True,1,,subtract_numerators: correct -> 0
+st02065,s267,DP3_0140,DP3,train,10/22 − 1/11,4/11,4/11,5/22,True,True,0,"V3_numerator_only, V4_subtract_denominators",simplify_before: V3_numerator_only -> 5/22 − 1/11 | common_denominator: V4_subtract_denominators -> 5/11 − 1/11 | subtract_numerators: correct -> 4/11
+st02134,s267,D4_02,D4,diagnostic,Proširi 2/7 na zajednički imenilac sa 1/3,6/21,2/7,,True,False,0,V4_larger_denominator,expand_fraction: V4_larger_denominator -> 2/7
+st02137,s267,D4_01,D4,diagnostic,Proširi 3/4 na zajednički imenilac sa 1/8,6/8,3/8,,False,False,0,V4_larger_denominator,expand_fraction: V4_larger_denominator -> 3/8
+st02172,s267,FS03_0026,FS03,train,5 1/3 − 2 5/3,1 2/3,2 2/3,2 5/3,False,True,0,"V3_skip_simplify, V5_no_whole_decrement",separate_wholes: correct -> (5 − 2) + (1/3 − 5/3) | simplify_before: V3_skip_simplify -> (5 − 2) + (1/3 − 5/3) | borrow_whole: V5_no_whole_decrement -> (5 − 2) + (4/3 − 5/3) | subtract_numerators: correct -> (5 − 2) + -1/3
+st02221,s1257,FS05_0086,FS05,train,8/11 − 7/11,1/11,1/11,,True,True,1,,subtract_numerators: correct -> 1/11
+st02221,s1257,FS08_0008,FS08,train,4 1/6 − 3 4/6,1/2,3/6,,True,False,0,V8_leave_unreduced,separate_wholes: correct -> (4 − 3) + (1/6 − 4/6) | borrow_whole: correct -> (3 − 3) + (7/6 − 4/6) | subtract_numerators: correct -> (3 − 3) + 3/6 | reduce_result: V8_leave_unreduced -> 3/6
+st02304,s1257,FS15_0107,FS15,train,3 − 1 17/9,1/9,1/9,1 17/9,True,True,0,V3_skip_simplify,separate_wholes: correct -> (3 − 1) + (0 − 17/9) | convert_whole: correct -> (2 − 1) + (9/9 − 17/9) | simplify_before: V3_skip_simplify -> (2 − 1) + (9/9 − 17/9) | borrow_whole: correct -> (1 − 1) + (18/9 − 17/9) | subtract_numerators: correct -> (1 − 1) + 1/9
+st02347,s1257,FS08_0148,FS08,train,3 5/12 − 2 11/12,1/2,3/12,,False,False,0,V8_reduce_numerator_only,separate_wholes: correct -> (3 − 2) + (5/12 − 11/12) | borrow_whole: correct -> (2 − 2) + (17/12 − 11/12) | subtract_numerators: correct -> (2 − 2) + 6/12 | reduce_result: V8_reduce_numerator_only -> 3/12
+st02400,s1257,FS11_0122,FS11,train,3 1/4 − 2 5/6,5/12,1/6,,False,True,0,"V4_larger_denominator, V8_reduce_numerator_only",separate_wholes: correct -> (3 − 2) + (1/4 − 5/6) | common_denominator: V4_larger_denominator -> (3 − 2) + (1/6 − 5/6) | borrow_whole: correct -> (2 − 2) + (7/6 − 5/6) | subtract_numerators: correct -> (2 − 2) + 2/6 | reduce_result: V8_reduce_numerator_only -> 1/6
+st02413,s1267,FRC_03,FrcSub,frcsub,5/6 − 1/9,13/18,-4/3,,False,True,0,V4_subtract_denominators,common_denominator: V4_subtract_denominators -> 5/(-3) − 1/(-3) | subtract_numerators: correct -> 4/(-3)
+st02436,s1267,D7_02,D7,diagnostic,5/7 − 1/7,4/7,4/7,,True,True,1,,subtract_numerators: correct -> 4/7
+st02440,s1267,FS04_0116,FS04,train,1 2/6 − 1 1/12,1/4,1/12,,False,True,0,V4_denominator_without_numerator,separate_wholes: correct -> (1 − 1) + (2/6 − 1/12) | common_denominator: V4_denominator_without_numerator -> (1 − 1) + (2/12 − 1/12) | subtract_numerators: correct -> (1 − 1) + 1/12
+st02449,s1267,D5_01,D5,diagnostic,Napiši 3 2/5 tako da ceo deo bude za 1 manji,2 7/5,2 12/5,,False,False,0,V5_add_ten,borrow_number: V5_add_ten -> 2 12/5
+st02483,s1267,D7_01,D7,diagnostic,6/7 − 4/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st02485,s1267,D3_02,D3,diagnostic,4/10 − 1/5,1/5,3/5,4/10,False,True,0,"V3_skip_simplify, V4_subtract_denominators",simplify_before: V3_skip_simplify -> 4/10 − 1/5 | common_denominator: V4_subtract_denominators -> 4/5 − 1/5 | subtract_numerators: correct -> 3/5
+st02519,s1267,D7_03,D7,diagnostic,5/9 − 4/9,1/9,1/9,,True,True,1,,subtract_numerators: correct -> 1/9
+st02531,s1267,FS07_0058,FS07,train,4 4/7 − 3,1 4/7,1 4/7,,True,True,1,,separate_wholes: correct -> (4 − 3) + (4/7 − 0)
+st02584,s1267,FRC_06,FrcSub,frcsub,6/7 − 4/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st02777,s1278,FS02_0100,FS02,test,7/8 − 2/4,3/8,5/8,,False,True,0,V4_larger_denominator,common_denominator: V4_larger_denominator -> 7/8 − 2/8 | subtract_numerators: correct -> 5/8
+st02801,s1278,DP3_0164,DP3,test,16/20 − 1/5,3/5,3/20,4/20,False,True,0,"V3_numerator_only, V4_denominator_without_numerator",simplify_before: V3_numerator_only -> 4/20 − 1/5 | common_denominator: V4_denominator_without_numerator -> 4/20 − 1/20 | subtract_numerators: correct -> 3/20
+st02831,s1278,FS10_0098,FS10,train,7/6 − 1/6,1,1,,True,True,1,,subtract_numerators: correct -> 6/6 | reduce_result: correct -> 1
+st02833,s1278,FS04_0062,FS04,test,2 1/2 − 1 1/6,1 1/3,1,,False,True,0,V4_larger_denominator,separate_wholes: correct -> (2 − 1) + (1/2 − 1/6) | common_denominator: V4_larger_denominator -> (2 − 1) + (1/6 − 1/6) | subtract_numerators: correct -> (2 − 1) + 0
+st02852,s1278,D8_01,D8,diagnostic,Skrati 12/18,2/3,2/3,,True,True,1,,reduce_number: correct -> 2/3
+st02857,s1278,FRC_17,FrcSub,frcsub,7 3/5 − 4/5,6 4/5,8 1/5,,False,True,0,"V5_add_ten, V6_no_column_borrow",separate_wholes: correct -> (7 − 0) + (3/5 − 4/5) | borrow_whole: V5_add_ten -> (6 − 0) + (13/5 − 4/5) | subtract_numerators: V6_no_column_borrow -> 6 + 11/5 | reduce_result: correct -> 8 1/5
+st02909,s12378,D7_04,D7,diagnostic,3/7 − 1/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st02930,s12378,D2_04,D2,diagnostic,1 1/5 − 1,1/5,1/5,,True,True,1,,separate_wholes: correct -> (1 − 1) + (1/5 − 0)
+st02943,s12378,FS10_0000,FS10,train,15/11 − 4/11,1,1,,True,True,1,,subtract_numerators: correct -> 11/11 | reduce_result: correct -> 1
+st02960,s12378,D2_01,D2,diagnostic,3 7/8 − 2,1 7/8,1 7/8,,True,True,1,,separate_wholes: correct -> (3 − 2) + (7/8 − 0)
+st03018,s12378,D5_02,D5,diagnostic,Napiši 4 1/11 tako da ceo deo bude za 1 manji,3 12/11,4 12/11,,False,False,0,V5_no_whole_decrement,borrow_number: V5_no_whole_decrement -> 4 12/11
+st03044,s12378,D7_04,D7,diagnostic,3/7 − 1/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st03049,s12378,FS10_0097,FS10,train,8/7 − 1/7,1,1,,True,True,1,,subtract_numerators: correct -> 7/7 | reduce_result: correct -> 1
+st03066,s12378,DG3_0082,DG3,train,Napiši 5 9/11 tako da ceo deo bude za 1 manji,4 20/11,4 19/11,,False,False,0,V5_add_ten,borrow_number: V5_add_ten -> 4 19/11
+st03129,s12378,FS06_0018,FS06,train,5 − 1 3/7,3 4/7,3 4/7,,True,True,1,,separate_wholes: correct -> (5 − 1) + (0 − 3/7) | convert_whole: correct -> (4 − 1) + (7/7 − 3/7) | subtract_numerators: correct -> (4 − 1) + 4/7
+st03149,s12378,FRC_06,FrcSub,frcsub,6/7 − 4/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st03167,s12378,FRC_15,FrcSub,frcsub,2 − 1/3,1 2/3,1 2/3,,True,True,1,,convert_whole: correct -> 1 3/3 − 1/3 | subtract_numerators: correct -> 1 + 2/3
+st03169,s12378,FRC_08,FrcSub,frcsub,2/3 − 2/3,0,0,,True,True,1,,subtract_numerators: correct -> 0
+st03177,s12378,D3_02,D3,diagnostic,4/10 − 1/5,1/5,1/5,2/5,True,True,1,,simplify_before: correct -> 2/5 − 1/5 | subtract_numerators: correct -> 1/5
+st03196,s12378,FS15_0021,FS15,train,5 − 3 14/9,4/9,4/9,4 5/9,True,True,1,,separate_wholes: correct -> (5 − 3) + (0 − 14/9) | convert_whole: correct -> (4 − 3) + (9/9 − 14/9) | simplify_before: correct -> (4 − 4) + (9/9 − 5/9) | subtract_numerators: correct -> (4 − 4) + 4/9
+st03215,s12567,FS10_0107,FS10,train,13/12 − 1/12,1,12/12,,True,False,0,V8_leave_unreduced,subtract_numerators: correct -> 12/12 | reduce_result: V8_leave_unreduced -> 12/12
+st03247,s12567,D6_03,D6,diagnostic,74/91 − 69/91,5/91,5/91,,True,True,1,,subtract_numerators: correct -> 5/91
+st03314,s12567,FRC_12,FrcSub,frcsub,11/8 − 1/8,1 1/4,5/8,,False,True,0,V8_reduce_numerator_only,subtract_numerators: correct -> 10/8 | reduce_result: V8_reduce_numerator_only -> 5/8
+st03342,s12567,FRC_18,FrcSub,frcsub,4 1/10 − 2 8/10,1 3/10,1 3/10,,True,True,1,,separate_wholes: correct -> (4 − 2) + (1/10 − 8/10) | borrow_whole: correct -> (3 − 2) + (11/10 − 8/10) | subtract_numerators: correct -> (3 − 2) + 3/10
+st03353,s12567,D4_04,D4,diagnostic,Proširi 1/3 na zajednički imenilac sa 7/9,3/9,1/9,,False,False,0,V4_denominator_without_numerator,expand_fraction: V4_denominator_without_numerator -> 1/9
+st03365,s12567,DG1_0038,DG1,test,Skrati 9/18,1/2,9/18,,True,False,0,V8_leave_unreduced,reduce_number: V8_leave_unreduced -> 9/18
+st03400,s12567,FS12_0081,FS12,train,3 6/10 − 3 5/10,1/10,1/10,,True,True,1,,separate_wholes: correct -> (3 − 3) + (6/10 − 5/10) | subtract_numerators: correct -> (3 − 3) + 1/10
+st03503,s12578,FS07_0159,FS07,train,2 8/11 − 2,8/11,8/11,,True,True,1,,separate_wholes: correct -> (2 − 2) + (8/11 − 0)
+st03532,s12578,DP3_0008,DP3,test,8/14 − 4/7,0,2/7,8/14,False,True,0,"V3_skip_simplify, V4_denominator_without_numerator",simplify_before: V3_skip_simplify -> 8/14 − 4/7 | common_denominator: V4_denominator_without_numerator -> 8/14 − 4/14 | subtract_numerators: correct -> 4/14 | reduce_result: correct -> 2/7
+st03541,s12578,FRC_09,FrcSub,frcsub,3 7/8 − 2,1 7/8,1 7/8,,True,True,1,,separate_wholes: correct -> (3 − 2) + (7/8 − 0)
+st03575,s12578,FRC_01,FrcSub,frcsub,5/3 − 3/4,11/12,1/2,,False,True,0,V4_larger_denominator,common_denominator: V4_larger_denominator -> 5/4 − 3/4 | subtract_numerators: correct -> 2/4 | reduce_result: correct -> 1/2
+st03595,s12578,D4_03,D4,diagnostic,Proširi 1/4 na zajednički imenilac sa 4/5,5/20,1/20,,False,False,0,V4_denominator_without_numerator,expand_fraction: V4_denominator_without_numerator -> 1/20
+st03672,s12578,FRC_08,FrcSub,frcsub,2/3 − 2/3,0,0,,True,True,1,,subtract_numerators: correct -> 0
+st03714,s12678,FS02_0104,FS02,train,9/12 − 1/6,7/12,2/3,,False,True,0,V4_denominator_without_numerator,common_denominator: V4_denominator_without_numerator -> 9/12 − 1/12 | subtract_numerators: correct -> 8/12 | reduce_result: correct -> 2/3
+st03730,s12678,FS04_0006,FS04,train,2 4/9 − 2 2/6,1/9,2/3,,False,True,0,V4_subtract_denominators,separate_wholes: correct -> (2 − 2) + (4/9 − 2/6) | common_denominator: V4_subtract_denominators -> (2 − 2) + (4/3 − 2/3) | subtract_numerators: correct -> (2 − 2) + 2/3
+st03782,s12678,FS15_0042,FS15,test,4 − 2 11/9,7/9,1 2/9,2 11/9,False,True,0,"V3_skip_simplify, V5_smaller_from_larger",separate_wholes: correct -> (4 − 2) + (0 − 11/9) | convert_whole: correct -> (3 − 2) + (9/9 − 11/9) | simplify_before: V3_skip_simplify -> (3 − 2) + (9/9 − 11/9) | borrow_whole: V5_smaller_from_larger -> (3 − 2) + (11/9 − 9/9) | subtract_numerators: correct -> (3 − 2) + 2/9
+st03831,s12678,FS11_0048,FS11,train,3 1/11 − 1 1/2,1 13/22,2,,False,True,0,V4_subtract_denominators,separate_wholes: correct -> (3 − 1) + (1/11 − 1/2) | common_denominator: V4_subtract_denominators -> (3 − 1) + (1/9 − 1/9) | subtract_numerators: correct -> (3 − 1) + 0
+st03836,s12678,FS06_0072,FS06,train,4 − 3 7/8,1/8,1/8,,True,True,1,,separate_wholes: correct -> (4 − 3) + (0 − 7/8) | convert_whole: correct -> (3 − 3) + (8/8 − 7/8) | subtract_numerators: correct -> (3 − 3) + 1/8
+st03856,s12678,D4_01,D4,diagnostic,Proširi 3/4 na zajednički imenilac sa 1/8,6/8,3/8,,False,False,0,V4_denominator_without_numerator,expand_fraction: V4_denominator_without_numerator -> 3/8
+st03893,s12678,FS14_0130,FS14,test,5 3/7 − 2 6/7,2 4/7,3,,False,True,0,V5_add_ten,separate_wholes: correct -> (5 − 2) + (3/7 − 6/7) | borrow_whole: V5_add_ten -> (4 − 2) + (13/7 − 6/7) | subtract_numerators: correct -> (4 − 2) + 7/7 | reduce_result: correct -> 3
+st03925,s12678,FS12_0104,FS12,train,2 3/12 − 1 3/12,1,1,,True,True,1,,separate_wholes: correct -> (2 − 1) + (3/12 − 3/12) | subtract_numerators: correct -> (2 − 1) + 0
+st03944,s12678,D4_01,D4,diagnostic,Proširi 3/4 na zajednički imenilac sa 1/8,6/8,3/8,,False,False,0,V4_larger_denominator,expand_fraction: V4_larger_denominator -> 3/8
+st03965,s12678,FRC_14,FrcSub,frcsub,3 4/5 − 3 2/5,2/5,2/5,,True,True,1,,separate_wholes: correct -> (3 − 3) + (4/5 − 2/5) | subtract_numerators: correct -> (3 − 3) + 2/5
+st04045,s123578,FS10_0116,FS10,train,19/12 − 5/12,1 1/6,1 1/6,,True,True,1,,subtract_numerators: correct -> 14/12 | reduce_result: correct -> 1 1/6
+st04046,s123578,D6_03,D6,diagnostic,74/91 − 69/91,5/91,15/91,,False,True,0,V6_no_column_borrow,subtract_numerators: V6_no_column_borrow -> 15/91
+st04076,s123578,FS11_0039,FS11,train,5 2/4 − 2 7/12,2 11/12,3 5/8,,False,True,0,V4_subtract_denominators,separate_wholes: correct -> (5 − 2) + (2/4 − 7/12) | common_denominator: V4_subtract_denominators -> (5 − 2) + (2/(-8) − 7/(-8)) | subtract_numerators: correct -> (5 − 2) + -5/(-8)
+st04090,s123578,FS07_0011,FS07,train,5 8/11 − 5,8/11,8/11,,True,True,1,,separate_wholes: correct -> (5 − 5) + (8/11 − 0)
+st04108,s123578,DP2_0152,DP2,test,15/20 − 8/20,7/20,13/20,,False,True,0,V6_no_column_borrow,subtract_numerators: V6_no_column_borrow -> 13/20
+st04110,s123578,FS03_0022,FS03,train,4 7/12 − 2 20/12,11/12,11/12,3 8/12,True,True,1,,separate_wholes: correct -> (4 − 2) + (7/12 − 20/12) | simplify_before: correct -> (4 − 3) + (7/12 − 8/12) | borrow_whole: correct -> (3 − 3) + (19/12 − 8/12) | subtract_numerators: correct -> (3 − 3) + 11/12
+st04123,s123578,D1_01,D1,diagnostic,Napiši 2 kao razlomak sa imeniocem 3,6/3,6/3,,True,True,1,,convert_number: correct -> 6/3
+st04125,s123578,FRC_12,FrcSub,frcsub,11/8 − 1/8,1 1/4,1 1/4,,True,True,1,,subtract_numerators: correct -> 10/8 | reduce_result: correct -> 1 1/4
+st04223,s123578,DP2_0029,DP2,train,16/18 − 9/18,7/18,13/18,,False,True,0,V6_no_column_borrow,subtract_numerators: V6_no_column_borrow -> 13/18
+st04226,s123578,D5_01,D5,diagnostic,Napiši 3 2/5 tako da ceo deo bude za 1 manji,2 7/5,2 7/5,,True,True,1,,borrow_number: correct -> 2 7/5
+st04261,s123578,D3_01,D3,diagnostic,6/8 − 1/4,1/2,1/2,3/4,True,True,1,,simplify_before: correct -> 3/4 − 1/4 | subtract_numerators: correct -> 2/4 | reduce_result: correct -> 1/2
+st04323,s123678,FRC_15,FrcSub,frcsub,2 − 1/3,1 2/3,1 2/3,,True,True,1,,convert_whole: correct -> 1 3/3 − 1/3 | subtract_numerators: correct -> 1 + 2/3
+st04346,s123678,FS10_0036,FS10,train,7/4 − 1/4,1 1/2,1 1/2,,True,True,1,,subtract_numerators: correct -> 6/4 | reduce_result: correct -> 1 1/2
+st04351,s123678,FS09_0048,FS09,train,2 2/7 − 3/7,1 6/7,2 2/7,,False,True,0,V5_add_ten,separate_wholes: correct -> (2 − 0) + (2/7 − 3/7) | borrow_whole: V5_add_ten -> (1 − 0) + (12/7 − 3/7) | subtract_numerators: correct -> 1 + 9/7 | reduce_result: correct -> 2 2/7
+st04375,s123678,FS13_0046,FS13,train,4 − 11/12,3 1/12,3 1/12,,True,True,1,,convert_whole: correct -> 3 12/12 − 11/12 | subtract_numerators: correct -> 3 + 1/12
+st04382,s123678,FRC_13,FrcSub,frcsub,3 3/8 − 2 5/6,13/24,1 11/12,,False,True,0,"V4_denominator_without_numerator, V5_no_whole_decrement",separate_wholes: correct -> (3 − 2) + (3/8 − 5/6) | common_denominator: V4_denominator_without_numerator -> (3 − 2) + (3/24 − 5/24) | borrow_whole: V5_no_whole_decrement -> (3 − 2) + (27/24 − 5/24) | subtract_numerators: correct -> (3 − 2) + 22/24 | reduce_result: correct -> 1 11/12
+st04438,s123678,FRC_08,FrcSub,frcsub,2/3 − 2/3,0,0,,True,True,1,,subtract_numerators: correct -> 0
+st04461,s123678,FS15_0083,FS15,train,4 − 1 8/7,1 6/7,1 6/7,2 1/7,True,True,1,,separate_wholes: correct -> (4 − 1) + (0 − 8/7) | convert_whole: correct -> (3 − 1) + (7/7 − 8/7) | simplify_before: correct -> (3 − 2) + (7/7 − 1/7) | subtract_numerators: correct -> (3 − 2) + 6/7
+st04486,s123678,FS08_0054,FS08,train,2 1/6 − 1 4/6,1/2,1 1/2,,False,True,0,V5_no_whole_decrement,separate_wholes: correct -> (2 − 1) + (1/6 − 4/6) | borrow_whole: V5_no_whole_decrement -> (2 − 1) + (7/6 − 4/6) | subtract_numerators: correct -> (2 − 1) + 3/6 | reduce_result: correct -> 1 1/2
+st04509,s123678,D6_02,D6,diagnostic,91/97 − 73/97,18/97,18/97,,True,True,1,,subtract_numerators: correct -> 18/97
+st04510,s123678,FS04_0162,FS04,test,5 6/12 − 1 1/3,4 1/6,4 5/12,,False,True,0,V4_larger_denominator,separate_wholes: correct -> (5 − 1) + (6/12 − 1/3) | common_denominator: V4_larger_denominator -> (5 − 1) + (6/12 − 1/12) | subtract_numerators: correct -> (5 − 1) + 5/12
+st04569,s123678,FS04_0076,FS04,train,2 2/4 − 2 1/3,1/6,1,,False,True,0,V4_subtract_denominators,separate_wholes: correct -> (2 − 2) + (2/4 − 1/3) | common_denominator: V4_subtract_denominators -> (2 − 2) + (2/1 − 1/1) | subtract_numerators: correct -> (2 − 2) + 1/1 | reduce_result: correct -> 1
+st04594,s123678,FRC_01,FrcSub,frcsub,5/3 − 3/4,11/12,-2,,False,True,0,V4_subtract_denominators,common_denominator: V4_subtract_denominators -> 5/(-1) − 3/(-1) | subtract_numerators: correct -> 2/(-1) | reduce_result: correct -> -2
+st04733,s124678,DG3_0196,DG3,train,Napiši 5 1/12 tako da ceo deo bude za 1 manji,4 13/12,5 13/12,,False,False,0,V5_no_whole_decrement,borrow_number: V5_no_whole_decrement -> 5 13/12
+st04766,s124678,DG2_0091,DG2,train,Proširi 4/5 na zajednički imenilac sa 2/3,12/15,12/15,,True,True,1,,expand_fraction: correct -> 12/15
+st04767,s124678,FS02_0074,FS02,test,3/8 − 1/3,1/24,1/24,,True,True,1,,common_denominator: correct -> 9/24 − 8/24 | subtract_numerators: correct -> 1/24
+st04789,s124678,FRC_15,FrcSub,frcsub,2 − 1/3,1 2/3,1 2/3,,True,True,1,,convert_whole: correct -> 1 3/3 − 1/3 | subtract_numerators: correct -> 1 + 2/3
+st04904,s124678,DG3_0140,DG3,train,Napiši 2 1/11 tako da ceo deo bude za 1 manji,1 12/11,2 12/11,,False,False,0,V5_no_whole_decrement,borrow_number: V5_no_whole_decrement -> 2 12/11
+st04944,s124678,FS08_0052,FS08,train,5 1/8 − 4 7/8,1/4,1 3/4,,False,True,0,V5_smaller_from_larger,separate_wholes: correct -> (5 − 4) + (1/8 − 7/8) | borrow_whole: V5_smaller_from_larger -> (5 − 4) + (7/8 − 1/8) | subtract_numerators: correct -> (5 − 4) + 6/8 | reduce_result: correct -> 1 3/4
+st04949,s124678,FRC_20,FrcSub,frcsub,4 1/3 − 1 5/3,1 2/3,4,1 5/3,False,True,0,"V3_skip_simplify, V5_add_ten",separate_wholes: correct -> (4 − 1) + (1/3 − 5/3) | simplify_before: V3_skip_simplify -> (4 − 1) + (1/3 − 5/3) | borrow_whole: V5_add_ten -> (3 − 1) + (11/3 − 5/3) | subtract_numerators: correct -> (3 − 1) + 6/3 | reduce_result: correct -> 4
+st04965,s124678,DG3_0070,DG3,train,Napiši 1 3/5 tako da ceo deo bude za 1 manji,8/5,13/5,,False,False,0,V5_add_ten,borrow_number: V5_add_ten -> 13/5
+st04972,s124678,D7_04,D7,diagnostic,3/7 − 1/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st05011,s125678,FRC_15,FrcSub,frcsub,2 − 1/3,1 2/3,1 2/3,,True,True,1,,convert_whole: correct -> 1 3/3 − 1/3 | subtract_numerators: correct -> 1 + 2/3
+st05059,s125678,FS13_0020,FS13,train,1 − 2/3,1/3,1/3,,True,True,1,,convert_whole: correct -> 3/3 − 2/3 | subtract_numerators: correct -> 1/3
+st05118,s125678,DG1_0017,DG1,test,Skrati 4/6,2/3,2/3,,True,True,1,,reduce_number: correct -> 2/3
+st05118,s125678,FRC_19,FrcSub,frcsub,4 − 1 4/3,1 2/3,1 2/3,1 4/3,True,True,0,V3_skip_simplify,separate_wholes: correct -> (4 − 1) + (0 − 4/3) | convert_whole: correct -> (3 − 1) + (3/3 − 4/3) | simplify_before: V3_skip_simplify -> (3 − 1) + (3/3 − 4/3) | borrow_whole: correct -> (2 − 1) + (6/3 − 4/3) | subtract_numerators: correct -> (2 − 1) + 2/3
+st05220,s125678,FRC_13,FrcSub,frcsub,3 3/8 − 2 5/6,13/24,3/4,,False,True,0,V4_larger_denominator,separate_wholes: correct -> (3 − 2) + (3/8 − 5/6) | common_denominator: V4_larger_denominator -> (3 − 2) + (3/8 − 5/8) | borrow_whole: correct -> (2 − 2) + (11/8 − 5/8) | subtract_numerators: correct -> (2 − 2) + 6/8 | reduce_result: correct -> 3/4
+st05265,s125678,FS07_0099,FS07,train,2 7/9 − 1,1 7/9,1 7/9,,True,True,1,,separate_wholes: correct -> (2 − 1) + (7/9 − 0)
+st05352,s1234678,FRC_09,FrcSub,frcsub,3 7/8 − 2,1 7/8,1 7/8,,True,True,1,,separate_wholes: correct -> (3 − 2) + (7/8 − 0)
+st05357,s1234678,DG3_0198,DG3,test,Napiši 3 7/12 tako da ceo deo bude za 1 manji,2 19/12,3 19/12,,False,False,0,V5_no_whole_decrement,borrow_number: V5_no_whole_decrement -> 3 19/12
+st05375,s1234678,FS04_0143,FS04,train,2 7/12 − 2 1/4,1/3,1/3,,True,True,1,,separate_wholes: correct -> (2 − 2) + (7/12 − 1/4) | common_denominator: correct -> (2 − 2) + (7/12 − 3/12) | subtract_numerators: correct -> (2 − 2) + 4/12 | reduce_result: correct -> 1/3
+st05399,s1234678,FRC_04,FrcSub,frcsub,3 1/2 − 2 3/2,0,0,3 1/2,True,True,1,,separate_wholes: correct -> (3 − 2) + (1/2 − 3/2) | simplify_before: correct -> (3 − 3) + (1/2 − 1/2) | subtract_numerators: correct -> (3 − 3) + 0
+st05404,s1234678,D2_03,D2,diagnostic,5 6/11 − 4,1 6/11,1 6/11,,True,True,1,,separate_wholes: correct -> (5 − 4) + (6/11 − 0)
+st05420,s1234678,D8_02,D8,diagnostic,Skrati 3/6,1/2,1/2,,True,True,1,,reduce_number: correct -> 1/2
+st05422,s1234678,D8_02,D8,diagnostic,Skrati 3/6,1/2,1/2,,True,True,1,,reduce_number: correct -> 1/2
+st05427,s1234678,FS06_0179,FS06,train,5 − 2 3/5,2 2/5,2 2/5,,True,True,1,,separate_wholes: correct -> (5 − 2) + (0 − 3/5) | convert_whole: correct -> (4 − 2) + (5/5 − 3/5) | subtract_numerators: correct -> (4 − 2) + 2/5
+st05615,s1234678,FRC_06,FrcSub,frcsub,6/7 − 4/7,2/7,2/7,,True,True,1,,subtract_numerators: correct -> 2/7
+st05645,s1234678,FRC_12,FrcSub,frcsub,11/8 − 1/8,1 1/4,1 1/4,,True,True,1,,subtract_numerators: correct -> 10/8 | reduce_result: correct -> 1 1/4
+st05650,s1234678,FRC_02,FrcSub,frcsub,3/4 − 3/8,3/8,3/8,,True,True,1,,common_denominator: correct -> 6/8 − 3/8 | subtract_numerators: correct -> 3/8
+st05784,s1235678,D8_03,D8,diagnostic,Skrati 6/9,2/3,2/3,,True,True,1,,reduce_number: correct -> 2/3
+st05792,s1235678,DP2_0107,DP2,train,10/13 − 7/13,3/13,3/13,,True,True,1,,subtract_numerators: correct -> 3/13
+st05805,s1235678,D3_03,D3,diagnostic,6/12 − 1/6,1/3,1/3,3/6,True,True,1,,simplify_before: correct -> 3/6 − 1/6 | subtract_numerators: correct -> 2/6 | reduce_result: correct -> 1/3
+st05819,s1235678,D3_01,D3,diagnostic,6/8 − 1/4,1/2,1/2,3/4,True,True,1,,simplify_before: correct -> 3/4 − 1/4 | subtract_numerators: correct -> 2/4 | reduce_result: correct -> 1/2
+st05837,s1235678,DP3_0114,DP3,train,9/12 − 3/4,0,0,3/4,True,True,1,,simplify_before: correct -> 3/4 − 3/4 | subtract_numerators: correct -> 0
+st05939,s1235678,FS03_0089,FS03,train,3 1/4 − 1 6/4,3/4,3/4,2 2/4,True,True,1,,separate_wholes: correct -> (3 − 1) + (1/4 − 6/4) | simplify_before: correct -> (3 − 2) + (1/4 − 2/4) | borrow_whole: correct -> (2 − 2) + (5/4 − 2/4) | subtract_numerators: correct -> (2 − 2) + 3/4
+st05947,s1235678,FS13_0036,FS13,train,2 − 4/5,1 1/5,1 1/5,,True,True,1,,convert_whole: correct -> 1 5/5 − 4/5 | subtract_numerators: correct -> 1 + 1/5
+st06041,s1245678,D5_02,D5,diagnostic,Napiši 4 1/11 tako da ceo deo bude za 1 manji,3 12/11,3 12/11,,True,True,1,,borrow_number: correct -> 3 12/11
+st06055,s1245678,FRC_17,FrcSub,frcsub,7 3/5 − 4/5,6 4/5,6 4/5,,True,True,1,,separate_wholes: correct -> (7 − 0) + (3/5 − 4/5) | borrow_whole: correct -> (6 − 0) + (8/5 − 4/5) | subtract_numerators: correct -> 6 + 4/5
+st06123,s1245678,DP1_0051,DP1,train,Napiši 5 kao razlomak sa imeniocem 2,10/2,10/2,,True,True,1,,convert_number: correct -> 10/2
+st06152,s1245678,FS15_0138,FS15,train,5 − 1 13/12,2 11/12,2 11/12,1 13/12,True,True,0,V3_skip_simplify,separate_wholes: correct -> (5 − 1) + (0 − 13/12) | convert_whole: correct -> (4 − 1) + (12/12 − 13/12) | simplify_before: V3_skip_simplify -> (4 − 1) + (12/12 − 13/12) | borrow_whole: correct -> (3 − 1) + (24/12 − 13/12) | subtract_numerators: correct -> (3 − 1) + 11/12
+st06154,s1245678,FS07_0136,FS07,test,2 3/7 − 1,1 3/7,1 3/7,,True,True,1,,separate_wholes: correct -> (2 − 1) + (3/7 − 0)
+st06238,s1245678,FS11_0078,FS11,train,5 3/6 − 3 2/3,1 5/6,1 5/6,,True,True,1,,separate_wholes: correct -> (5 − 3) + (3/6 − 2/3) | common_denominator: correct -> (5 − 3) + (3/6 − 4/6) | borrow_whole: correct -> (4 − 3) + (9/6 − 4/6) | subtract_numerators: correct -> (4 − 3) + 5/6
+st06245,s1245678,FRC_15,FrcSub,frcsub,2 − 1/3,1 2/3,1 2/3,,True,True,1,,convert_whole: correct -> 1 3/3 − 1/3 | subtract_numerators: correct -> 1 + 2/3
+st06254,s1245678,D1_02,D1,diagnostic,Napiši 2 kao razlomak sa imeniocem 4,8/4,8/4,,True,True,1,,convert_number: correct -> 8/4
+st06347,s1245678,D6_03,D6,diagnostic,74/91 − 69/91,5/91,5/91,,True,True,1,,subtract_numerators: correct -> 5/91
+st06359,s1245678,FS12_0103,FS12,test,5 1/2 − 1 1/2,4,4,,True,True,1,,separate_wholes: correct -> (5 − 1) + (1/2 − 1/2) | subtract_numerators: correct -> (5 − 1) + 0
+st06375,s1245678,FS13_0083,FS13,test,1 − 6/7,1/7,1/7,,True,True,1,,convert_whole: correct -> 7/7 − 6/7 | subtract_numerators: correct -> 1/7
+st06407,s12345678,FS09_0030,FS09,train,4 1/5 − 2/5,3 4/5,3 4/5,,True,True,1,,separate_wholes: correct -> (4 − 0) + (1/5 − 2/5) | borrow_whole: correct -> (3 − 0) + (6/5 − 2/5) | subtract_numerators: correct -> 3 + 4/5
+st06434,s12345678,DP1_0020,DP1,train,Napiši 6 kao razlomak sa imeniocem 3,18/3,18/3,,True,True,1,,convert_number: correct -> 18/3
+st06438,s12345678,FS09_0175,FS09,train,2 2/12 − 3/12,1 11/12,1 11/12,,True,True,1,,separate_wholes: correct -> (2 − 0) + (2/12 − 3/12) | borrow_whole: correct -> (1 − 0) + (14/12 − 3/12) | subtract_numerators: correct -> 1 + 11/12
+st06440,s12345678,D4_01,D4,diagnostic,Proširi 3/4 na zajednički imenilac sa 1/8,6/8,6/8,,True,True,1,,expand_fraction: correct -> 6/8
+st06507,s12345678,FS12_0000,FS12,train,4 2/4 − 3 2/4,1,1,,True,True,1,,separate_wholes: correct -> (4 − 3) + (2/4 − 2/4) | subtract_numerators: correct -> (4 − 3) + 0
+st06518,s12345678,DP3_0024,DP3,train,6/9 − 2/3,0,0,2/3,True,True,1,,simplify_before: correct -> 2/3 − 2/3 | subtract_numerators: correct -> 0
+st06533,s12345678,D6_04,D6,diagnostic,73/85 − 36/85,37/85,37/85,,True,True,1,,subtract_numerators: correct -> 37/85
+st06560,s12345678,DG2_0000,DG2,train,Proširi 1/2 na zajednički imenilac sa 1/8,4/8,4/8,,True,True,1,,expand_fraction: correct -> 4/8
+st06574,s12345678,FRC_01,FrcSub,frcsub,5/3 − 3/4,11/12,11/12,,True,True,1,,common_denominator: correct -> 20/12 − 9/12 | subtract_numerators: correct -> 11/12
+st06614,s12345678,DP2_0022,DP2,train,11/12 − 4/12,7/12,7/12,,True,True,1,,subtract_numerators: correct -> 7/12
+st06660,s12345678,DG4_0008,DG4,test,63/89 − 19/89,44/89,44/89,,True,True,1,,subtract_numerators: correct -> 44/89
+st06730,s12345678,D3_01,D3,diagnostic,6/8 − 1/4,1/2,1/2,3/4,True,True,1,,simplify_before: correct -> 3/4 − 1/4 | subtract_numerators: correct -> 2/4 | reduce_result: correct -> 1/2
+st06730,s12345678,FRC_13,FrcSub,frcsub,3 3/8 − 2 5/6,13/24,13/24,,True,True,1,,separate_wholes: correct -> (3 − 2) + (3/8 − 5/6) | common_denominator: correct -> (3 − 2) + (9/24 − 20/24) | borrow_whole: correct -> (2 − 2) + (33/24 − 20/24) | subtract_numerators: correct -> (2 − 2) + 13/24
+st06736,s12345678,DG4_0154,DG4,test,30/71 − 11/71,19/71,19/71,,True,True,1,,subtract_numerators: correct -> 19/71

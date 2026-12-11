@@ -339,18 +339,38 @@ FAMILY_BY_ID = {f.id: f for f in FAMILIES}
 FRCSUB_FAMILY = {z: f.id for f in FS_FAMILIES for z in f.sources}
 
 
-def generate_family(family, rng, numbers, count, exclude=(), max_attempts=20000):
+def within_limits(task, limits):
+    """Da li zadatak poštuje granice iz configa (ako ih nema, uvek da).
+
+    max_common_denominator: zajednički imenilac (NZS) kod različitih imenilaca
+    (oduzimanje i proširivanje); max_convert_product: kod "convert" proizvod celog
+    broja i zadatog imenioca (brojilac odgovora).
+    """
+    if not limits:
+        return True
+    cap = limits.get("max_common_denominator")
+    if cap is not None and task.kind in ("subtract", "expand") and task.b is not None:
+        a, b = task.a, task.b
+        if a.n != 0 and b.n != 0 and a.d != b.d and a.d * b.d // gcd(a.d, b.d) > cap:
+            return False
+    product = limits.get("max_convert_product")
+    if product is not None and task.kind == "convert" and task.a.w * task.b.d > product:
+        return False
+    return True
+
+
+def generate_family(family, rng, numbers, count, exclude=(), max_attempts=20000, limits=None):
     """Do `count` jedinstvenih zadataka familije (ili koliko prostor dozvoljava)."""
     tasks, seen, rejected = [], set(exclude), set()
     attempts = 0
     while len(tasks) < count and attempts < max_attempts:
         attempts += 1
         kind, a, b = family.sample(rng, numbers)
-        text = task_text(kind, Number(*a), Number(*b))
+        text = task_text(kind, Number(*a), Number(*b) if b is not None else None)
         if text in seen or text in rejected:
             continue
         task = make_task(family.id, kind, a, b)
-        if not family.accepts(task):
+        if not within_limits(task, limits) or not family.accepts(task):
             rejected.add(text)
             continue
         seen.add(text)
@@ -403,7 +423,8 @@ DIAGNOSTIC_SAMPLERS = {
 }
 
 
-def _diagnostic_ok(task, skill):
+def _diagnostic_shape_ok(task, skill):
+    """Pravila oblika dijagnostičkog zadatka (bez provere konjunktivnog pravila)."""
     allowed = {skill} | prerequisite_closure(skill)
     if skill not in task.q or not task.q <= allowed:
         return False
@@ -413,7 +434,11 @@ def _diagnostic_ok(task, skill):
         return False
     if task.kind == "subtract" and skill != "V3" and not _reduced_inputs(task):
         return False
-    return task_is_valid(task)
+    return True
+
+
+def _diagnostic_ok(task, skill):
+    return _diagnostic_shape_ok(task, skill) and task_is_valid(task)
 
 
 def generate_diagnostic(rng, numbers, per_skill, max_attempts=20000):
@@ -440,6 +465,40 @@ def generate_diagnostic(rng, numbers, per_skill, max_attempts=20000):
             task.split = "diagnostic"
         tasks.extend(chosen)
     return tasks
+
+
+# ---------------------------------------------------------------- trening familije dijagnostičkih vrsta (v2)
+
+def _dg(fid, kind, skill, example, sampler, target, description):
+    return Family(
+        id=fid, description=description, example=example, sources=[], target=set(target),
+        reason=f"vrsta zadatka iz dijagnostičkog testa ({kind}), da se uči i ona",
+        source=f"dijagnostički test, pravilo zadatka za {skill}", sampler=sampler,
+        check=lambda task, skill=skill: _diagnostic_shape_ok(task, skill),
+        condition=f"isto pravilo kao dijagnostički zadatak za {skill}",
+    )
+
+
+DG_FAMILIES = [
+    _dg("DG1", "reduce", "V8", "Skrati 6/9", _sample_d8, {"V8"}, "skrati razlomak"),
+    _dg("DG2", "expand", "V4", "Proširi 1/4 na zajednički imenilac sa 1/6", _sample_d4, {"V4"},
+        "proširi na zajednički imenilac"),
+    _dg("DG3", "borrow", "V5", "Napiši 4 1/3 tako da ceo deo bude za 1 manji", _sample_d5, {"V5"},
+        "pozajmi celinu"),
+    _dg("DG4", "subtract", "V6", "45/61 − 28/61", sample_column_borrow, {"V6", "V7"},
+        "dvocifreni brojioci, isti imenilac do 99"),
+]
+
+ALL_FAMILIES = FAMILIES + DG_FAMILIES
+ALL_FAMILY_BY_ID = {f.id: f for f in ALL_FAMILIES}
+
+
+def families_for(config):
+    """Familije iz configa (ključ "families"); bez njega 18 familija iz v1."""
+    names = config.get("families")
+    if not names:
+        return list(FAMILIES)
+    return [ALL_FAMILY_BY_ID[name] for name in names]
 
 
 # ---------------------------------------------------------------- FrcSub 20

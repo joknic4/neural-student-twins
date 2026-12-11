@@ -34,6 +34,7 @@ DEFAULTS = {
     "val_examples": 1000,
     "context_margin": 16,
     "pad_multiple": 8,
+    "select_metric": "grade_match",   # validaciona metrika po kojoj se bira najbolji model
 }
 
 
@@ -148,10 +149,11 @@ def train(data_dir, out_dir, epochs=None, device=None, max_steps=None, seed=0, l
         pd.DataFrame(history).to_csv(out / "train_log.csv", index=False)
         log(f"epoha {epoch}: train {row['train_loss']:.4f} | val {val_loss:.4f} | "
             f"ocena se poklapa {metrics['grade_match']:.3f} | odgovor moguć "
-            f"{metrics['answer_possible']:.3f} | {row['seconds']:.0f} s")
+            f"{metrics['answer_possible']:.3f} | trag moguć {metrics['trace_possible']:.3f} | "
+            f"{row['seconds']:.0f} s")
 
-        if metrics["grade_match"] > best:
-            best, bad_epochs = metrics["grade_match"], 0
+        if metrics[settings["select_metric"]] > best:
+            best, bad_epochs = metrics[settings["select_metric"]], 0
             torch.save(model.state_dict(), out / "model.pt")
         else:
             bad_epochs += 1
@@ -182,7 +184,9 @@ def train(data_dir, out_dir, epochs=None, device=None, max_steps=None, seed=0, l
         "epochs_run": len(history),
         "steps": step,
         "train_minutes": round(train_seconds / 60, 2),
-        "best_val_grade_match": best,
+        "select_metric": settings["select_metric"],
+        "best_val_metric": best,
+        "best_epoch": int(max(history, key=lambda r: r[f"val_{settings['select_metric']}"])["epoch"]),
         "settings": {k: list(v) if isinstance(v, tuple) else v for k, v in settings.items()},
         "results": results,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

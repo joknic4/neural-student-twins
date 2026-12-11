@@ -66,14 +66,30 @@ def choose_bugs(skills, rng):
     return choice
 
 
+def students_per_state(config):
+    """Broj učenika za svako stanje.
+
+    Podrazumevano `students_per_state`. Ako config ima `students_per_state_by_skill`
+    (lista parova [veština, broj]), stanje dobija broj iz prvog para čiju veštinu ima.
+    """
+    rules = config.get("students_per_state_by_skill") or []
+    counts = {}
+    for state_id in STATE_IDS:
+        skills = STATE_SKILLS[state_id]
+        counts[state_id] = next((int(n) for skill, n in rules if skill in skills),
+                                config["students_per_state"])
+    return counts
+
+
 def make_students(config, rng):
-    """students_per_state učenika za svako od 26 stanja."""
+    """Simulirani učenici za svih 26 stanja (broj po stanju iz students_per_state)."""
     noise_config = config.get("noise", {})
     noise = make_noise(noise_config)
+    counts = students_per_state(config)
     students = []
     for state_id in STATE_IDS:
         skills = STATE_SKILLS[state_id]
-        for _ in range(config["students_per_state"]):
+        for _ in range(counts[state_id]):
             students.append(Student(
                 student_id=f"st{len(students) + 1:05d}",
                 state_id=state_id,
@@ -88,11 +104,22 @@ def make_students(config, rng):
     return students
 
 
-def assign_tasks(train_by_family, count, rng):
-    """`count` zadataka iz train dela, ravnomerno po familijama, bez ponavljanja."""
+def assign_tasks(train_by_family, count, rng, hard_families=None):
+    """`count` zadataka iz train dela, ravnomerno po familijama, bez ponavljanja.
+
+    Višak (kad se count ne deli ravnomerno) ide nasumičnim familijama, a ako je zadat
+    `hard_families`, prvo teškim familijama, redom.
+    """
     families = sorted(train_by_family)
     base, extra = divmod(count, len(families))
-    bonus = set(rng.choice(families, size=extra, replace=False)) if extra else set()
+    if hard_families:
+        hard = [f for f in hard_families if f in train_by_family]
+        bonus = set(hard[:extra])
+        rest = [f for f in families if f not in bonus]
+        if extra > len(bonus):
+            bonus |= set(rng.choice(rest, size=extra - len(bonus), replace=False))
+    else:
+        bonus = set(rng.choice(families, size=extra, replace=False)) if extra else set()
     chosen = []
     for family in families:
         pool = train_by_family[family]

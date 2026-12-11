@@ -140,11 +140,34 @@ def log_table(log):
 # ---------------------------------------------------------------- 4. rezultati
 
 def overall_table(metrics):
+    """Metrike po skupu: ukupno (svaki par ista težina) i prosek po stanju (svako stanje ista težina)."""
     rows = []
     for split, name in SPLITS.items():
-        overall = metrics["results"][split]["overall"]
-        rows.append({"skup": name, "parova (stanje, zadatak)": overall["pairs"],
+        result = metrics["results"][split]
+        overall = result["overall"]
+        rows.append({"skup": name, "računato": "ukupno", "parova": overall["pairs"],
                      **{METRIC_NAMES[m]: pct(overall[m]) for m in METRICS}})
+        if "state_mean" in result:
+            rows.append({"skup": name, "računato": "prosek po stanju", "parova": overall["pairs"],
+                         **{METRIC_NAMES[m]: pct(result["state_mean"][m]) for m in METRICS}})
+    return pd.DataFrame(rows)
+
+
+def goals_table(metrics, sanity_goal=0.95, diagnostic_goal=0.90):
+    """Ciljevi v2: sanity po familiji (stanje sa svim veštinama) i ocena na dijagnostičkom testu."""
+    sanity = metrics["results"]["test"]["sanity_full_state"]["by_family"]
+    below = sorted((v, k) for k, v in sanity.items() if v < sanity_goal)
+    diag = metrics["results"]["diagnostic"]
+    rows = [
+        {"cilj": f"sanity stanja sa svim veštinama ≥ {pct(sanity_goal)} po familiji (test, odgovor kao kod generatora)",
+         "dobijeno": f"{len(sanity) - len(below)} od {len(sanity)} familija; najniže "
+                     + (", ".join(f"{k} {pct(v)}" for v, k in below[:4]) if below else "nijedna ispod cilja"),
+         "postignut": "da" if not below else "ne"},
+        {"cilj": f"ocena se poklapa na dijagnostičkom testu ≥ {pct(diagnostic_goal)}",
+         "dobijeno": f"ukupno {pct(diag['overall']['grade_match'])}, prosek po stanju "
+                     f"{pct(diag.get('state_mean', diag['overall'])['grade_match'])}",
+         "postignut": "da" if diag["overall"]["grade_match"] >= diagnostic_goal else "ne"},
+    ]
     return pd.DataFrame(rows)
 
 
@@ -169,9 +192,12 @@ def worst(metrics, split, group, metric="grade_match", n=3):
 
 
 def sanity_table(metrics):
-    data = metrics["results"]["test"]["sanity_full_state"]["by_family"]
-    return pd.DataFrame([{"familija": k, "tačan odgovor (stanje sa svim veštinama)": pct(v)}
-                         for k, v in data.items()])
+    """Stanje sa svim veštinama po familiji: isto kao generator i isto kao kanonski zapis."""
+    sanity = metrics["results"]["test"]["sanity_full_state"]
+    canonical = sanity.get("canonical_by_family", sanity["by_family"])
+    return pd.DataFrame([{"familija": k, "isto kao odgovor generatora": pct(v),
+                          "isto kao kanonski zapis (tasks.correct)": pct(canonical[k])}
+                         for k, v in sanity["by_family"].items()])
 
 
 # ---------------------------------------------------------------- 5. primeri
@@ -202,7 +228,8 @@ def pdf_example(model, tokenizer, task, students, samples=5, seed=0):
 def error_examples(result, tasks_df, state_id, families, per_family=2):
     """Primeri gde stanje sa datim veštinama nije dalo tačan odgovor (greedy)."""
     tasks = tasks_df.set_index("task_id")
-    wrong = result[(result["state_id"] == state_id) & (~result["exact_correct"])
+    column = "exact_generator" if "exact_generator" in result else "exact_correct"
+    wrong = result[(result["state_id"] == state_id) & (~result[column])
                    & result["family"].isin(families)]
     wrong = wrong.groupby("family").head(per_family)
     return pd.DataFrame({

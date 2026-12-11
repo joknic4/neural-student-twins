@@ -1,0 +1,9 @@
+{
+  "vocab_size": 30,
+  "context": 159,
+  "n_layer": 4,
+  "d_model": 128,
+  "n_head": 4,
+  "d_ff": 512,
+  "dropout": 0.1
+}

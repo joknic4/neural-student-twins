@@ -15,12 +15,12 @@ import pandas as pd
 import yaml
 
 from .bugs import catalog_records
-from .families import (FAMILIES, Task, generate_diagnostic, generate_family, generate_frcsub,
+from .families import (Task, families_for, generate_diagnostic, generate_family, generate_frcsub,
                        q_vector)
 from .fraction import Number, parse, to_text
 from .skills import (DIFFICULTY_ORDER, MAX_RANK_GAP, PREREQUISITES, SKILL_IDS, SKILL_NAMES,
                      SKILLS, STATE_IDS, STATE_SKILLS, TRANSITIONS, hasse_edges)
-from .student import assign_tasks, make_students, respond
+from .student import assign_tasks, make_students, respond, students_per_state
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -45,6 +45,13 @@ def _number_ladder(config, family):
     return ladder
 
 
+def family_minimum(config, family_id):
+    """Najmanji broj zadataka (trening, test) za familiju; `family_min` u configu ima prednost."""
+    default = (config.get("min_train_per_family", 0), config.get("min_test_per_family", 1))
+    override = config.get("family_min", {}).get(family_id, {})
+    return override.get("train", default[0]), override.get("test", default[1])
+
+
 def build_tasks(config, root=ROOT, numbers_used=None):
     """Svi zadaci: FS01–FS15 i DP1–DP3 (train/test), D1–D8 (diagnostic) i FrcSub 20 (frcsub).
 
@@ -58,14 +65,14 @@ def build_tasks(config, root=ROOT, numbers_used=None):
     seeds = np.random.SeedSequence(config["seed"]).spawn(4)
     task_rng, split_rng = np.random.default_rng(seeds[0]), np.random.default_rng(seeds[1])
     exclude = {t.text for t in diagnostic + frcsub}
-    min_test = config.get("min_test_per_family", 1)
-    min_total = config.get("min_train_per_family", 0) + min_test
+    limits = config.get("limits")
     family_tasks = []
-    for family in FAMILIES:
+    for family in families_for(config):
+        min_train, min_test = family_minimum(config, family.id)
         for family_numbers in _number_ladder(config, family):
             tasks = generate_family(family, task_rng, family_numbers,
-                                    config["tasks_per_family"], exclude)
-            if len(tasks) >= min_total:
+                                    config["tasks_per_family"], exclude, limits=limits)
+            if len(tasks) >= min_train + min_test:
                 break
         if numbers_used is not None:
             numbers_used[family.id] = {k: family_numbers[k] for k in
@@ -141,7 +148,8 @@ def build_responses(tasks, students, config, rng):
     fixed = [t for t in tasks if t.split in ("diagnostic", "frcsub")]
     cache, rows = {}, []
     for student in students:
-        assigned = assign_tasks(by_split["train"], config["tasks_per_student"], rng)
+        assigned = assign_tasks(by_split["train"], config["tasks_per_student"], rng,
+                                config.get("hard_families"))
         assigned += assign_tasks(by_split["test"], config["test_tasks_per_student"], rng)
         for task in assigned + fixed:
             relevant = tuple(sorted(student.bug_choice.items()))
@@ -187,11 +195,11 @@ def states_record():
     }
 
 
-def families_record(tasks, numbers_used=None):
+def families_record(tasks, numbers_used=None, families=None):
     counts = pd.Series([(t.family, t.split) for t in tasks]).value_counts()
     numbers_used = numbers_used or {}
     records = []
-    for f in FAMILIES:
+    for f in families or families_for({}):
         records.append({
             "id": f.id, "description": f.description, "example": f.example,
             "sources": f.sources, "condition": f.condition, "target": sorted(f.target),
@@ -272,7 +280,7 @@ def build_dataset(config_path, root=ROOT, out_dir=None, overwrite=False):
 
     dump("states.json", states_record())
     dump("bugs.json", catalog_records())
-    dump("families.json", families_record(tasks, numbers_used))
+    dump("families.json", families_record(tasks, numbers_used, families_for(config)))
     commit, dirty = _git_info(root)
     dump("metadata.json", {
         "name": config["name"],
@@ -284,6 +292,9 @@ def build_dataset(config_path, root=ROOT, out_dir=None, overwrite=False):
         "config": config,
         "rows": {"tasks": len(tasks_df), "students": len(students_df),
                  "responses": len(responses)},
+        "families": [f.id for f in families_for(config)],
+        "limits": config.get("limits"),
+        "students_per_state": students_per_state(config),
         "tasks_by_split": tasks_df["split"].value_counts().sort_index().to_dict(),
         "responses_by_split": responses["split"].value_counts().sort_index().to_dict(),
         "python": platform.python_version(),

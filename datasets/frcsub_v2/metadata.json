@@ -1,0 +1,208 @@
+{
+  "name": "frcsub_v2",
+  "seed": 2026,
+  "diagnostic_seed": 1984,
+  "git_commit": "0bc29e27ce46027ec0ed37c521438264ce4f5f4d",
+  "git_uncommitted_changes": true,
+  "created": "2026-12-11T18:48:14",
+  "config": {
+    "name": "frcsub_v2",
+    "seed": 2026,
+    "diagnostic_seed": 1984,
+    "students_per_state": 200,
+    "students_per_state_by_skill": [
+      [
+        "V4",
+        400
+      ],
+      [
+        "V8",
+        300
+      ]
+    ],
+    "tasks_per_student": 50,
+    "hard_families": [
+      "FS01",
+      "FS02",
+      "FS04",
+      "FS10",
+      "FS11",
+      "DP1"
+    ],
+    "test_tasks_per_student": 12,
+    "tasks_per_family": 200,
+    "min_train_per_family": 50,
+    "min_test_per_family": 10,
+    "family_min": {
+      "DP1": {
+        "train": 40,
+        "test": 10
+      }
+    },
+    "test_fraction": 0.15,
+    "diagnostic_per_skill": 4,
+    "strategy": "B",
+    "answer_forms": [
+      "mixed",
+      "improper"
+    ],
+    "bug_weights": "uniform",
+    "families": [
+      "FS01",
+      "FS02",
+      "FS03",
+      "FS04",
+      "FS05",
+      "FS06",
+      "FS07",
+      "FS08",
+      "FS09",
+      "FS10",
+      "FS11",
+      "FS12",
+      "FS13",
+      "FS14",
+      "FS15",
+      "DP1",
+      "DP2",
+      "DP3",
+      "DG1",
+      "DG2",
+      "DG3",
+      "DG4"
+    ],
+    "limits": {
+      "max_common_denominator": 24,
+      "max_convert_product": 24
+    },
+    "numbers": {
+      "denominators": [
+        2,
+        12
+      ],
+      "wholes": [
+        1,
+        5
+      ],
+      "f2_numerators": [
+        10,
+        98
+      ],
+      "f2_denominator_max": 99
+    },
+    "numbers_extended": {
+      "denominators": [
+        2,
+        24
+      ],
+      "wholes": [
+        1,
+        9
+      ]
+    },
+    "family_numbers": {
+      "DP2": {
+        "denominators": [
+          11,
+          20
+        ],
+        "numerators": [
+          10,
+          19
+        ]
+      }
+    },
+    "noise": {
+      "type": "none",
+      "slip": 0.0,
+      "consistency": 1.0,
+      "omit": 0.0
+    },
+    "paths": {
+      "frcsub_items": "data/items_and_skills.md",
+      "frcsub_qmatrix": "data/frcsub_qmatrix.csv",
+      "output": "datasets"
+    }
+  },
+  "rows": {
+    "tasks": 4040,
+    "students": 6800,
+    "responses": 775200
+  },
+  "families": [
+    "FS01",
+    "FS02",
+    "FS03",
+    "FS04",
+    "FS05",
+    "FS06",
+    "FS07",
+    "FS08",
+    "FS09",
+    "FS10",
+    "FS11",
+    "FS12",
+    "FS13",
+    "FS14",
+    "FS15",
+    "DP1",
+    "DP2",
+    "DP3",
+    "DG1",
+    "DG2",
+    "DG3",
+    "DG4"
+  ],
+  "limits": {
+    "max_common_denominator": 24,
+    "max_convert_product": 24
+  },
+  "students_per_state": {
+    "s0": 200,
+    "s1": 200,
+    "s2": 200,
+    "s7": 200,
+    "s12": 200,
+    "s17": 200,
+    "s27": 200,
+    "s67": 200,
+    "s127": 200,
+    "s167": 200,
+    "s267": 200,
+    "s1257": 200,
+    "s1267": 200,
+    "s1278": 300,
+    "s12378": 300,
+    "s12567": 200,
+    "s12578": 300,
+    "s12678": 300,
+    "s123578": 300,
+    "s123678": 300,
+    "s124678": 400,
+    "s125678": 300,
+    "s1234678": 400,
+    "s1235678": 300,
+    "s1245678": 400,
+    "s12345678": 400
+  },
+  "tasks_by_split": {
+    "diagnostic": 32,
+    "frcsub": 20,
+    "test": 600,
+    "train": 3388
+  },
+  "responses_by_split": {
+    "diagnostic": 217600,
+    "frcsub": 136000,
+    "test": 81600,
+    "train": 340000
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.1",
+    "pandas": "3.0.3",
+    "pyarrow": "26.0.1",
+    "networkx": "3.7",
+    "pyyaml": "6.0.3"
+  }
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "pytest",
+    "description": "svi automatski testovi",
+    "result": "81 passed in 41.42s",
+    "passed": true
+  },
+  {
+    "id": "1",
+    "description": "primer 4 1/4 − 2 3/4 za učenike A–D",
+    "result": "-2/4, 2 2/4, 1 2/4, 1 1/2",
+    "passed": true
+  },
+  {
+    "id": "2",
+    "description": "svaka greška daje odgovor iz PDF primera",
+    "result": "17 od 17",
+    "passed": true
+  },
+  {
+    "id": "3",
+    "description": "parse(to_text(x)) == x za zadatke i odgovore",
+    "result": "0 grešaka",
+    "passed": true
+  },
+  {
+    "id": "4",
+    "description": "tačno akko Q-red ⊆ stanje (iscrpno i na datasetu)",
+    "result": "0 + 0 odstupanja",
+    "passed": true
+  },
+  {
+    "id": "5",
+    "description": "dijagnostički zadatak za v tačan akko v ∈ stanje",
+    "result": "0 + 0 odstupanja",
+    "passed": true
+  },
+  {
+    "id": "6",
+    "description": "FrcSub 20: automatski Q-red naspram originala, razlike objašnjene",
+    "result": "16 od 20 isto, ostale objašnjene",
+    "passed": true
+  },
+  {
+    "id": "7",
+    "description": "oracle IITA vraća 10 strelica Haseovog dijagrama (balansirano po stanju)",
+    "result": "10 od 10 strelica, 0 viška (200 učenika po stanju); svi učenici: 5 od 10, 5 viška",
+    "passed": true
+  },
+  {
+    "id": "8",
+    "description": "šum isključen: answer == answer_clean",
+    "result": "da",
+    "passed": true
+  },
+  {
+    "id": "9",
+    "description": "svaki od 47 prelaza ima familiju koja ga pokriva",
+    "result": "samo FS 39/47, svih 22 47/47",
+    "passed": true
+  },
+  {
+    "id": "10",
+    "description": "svih 26 stanja se razlikuje po obrascu rešavanja familija",
+    "result": "samo FS 18/26, svih 22 26/26",
+    "passed": true
+  },
+  {
+    "id": "11",
+    "description": "svaka familija ima dovoljno trening i test zadataka",
+    "result": "22 od 22 familija",
+    "passed": true
+  },
+  {
+    "id": "12",
+    "description": "svaki FrcSub zadatak u tačno jednoj FS familiji, isti Q (uz izuzetke)",
+    "result": "17 od 20 isti Q, ostali objašnjeni",
+    "passed": true
+  },
+  {
+    "id": "13",
+    "description": "granice iz configa (zajednički imenilac, proizvod kod convert)",
+    "result": "0 zadataka izvan granica",
+    "passed": true
+  },
+  {
+    "id": "14",
+    "description": "nijedan trening/test zadatak nije jednak dijagnostičkom ili FrcSub zadatku",
+    "result": "0 preklapanja",
+    "passed": true
+  }
+]
