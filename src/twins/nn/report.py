@@ -340,3 +340,234 @@ def family_split_table(frame, hard_families=()):
             "više vežbe": "da" if family in hard_families else "",
         })
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------- arhitektura (dijagrami)
+
+BLUE, GREEN, GRAY, BOX_FILL = "#257de0", "#00a888", "#666666", "#f3f7fd"
+
+
+def _n(x):
+    return f"{x:,}".replace(",", " ")
+
+
+def _esc(text):
+    return html.escape(str(text))
+
+
+def _svg(width, height, body):
+    """SVG sa sopstvenom belom podlogom, pa je čitljiv i u tamnoj temi."""
+    marker = (f"<defs><marker id='arr' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'>"
+              f"<path d='M0,0 L8,4 L0,8 z' fill='{GRAY}'/></marker>"
+              f"<marker id='arrg' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'>"
+              f"<path d='M0,0 L8,4 L0,8 z' fill='{GREEN}'/></marker></defs>")
+    return HTML(f"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}' "
+                f"viewBox='0 0 {width} {height}' style='font-family: Helvetica, Arial, sans-serif'>"
+                f"<rect width='{width}' height='{height}' fill='#ffffff' rx='6'/>{marker}{body}</svg>")
+
+
+def _box(x, y, w, h, title, sub="", color=BLUE, fill=BOX_FILL):
+    text = f"<text x='{x + w / 2}' y='{y + (h / 2 - 2 if sub else h / 2 + 5)}' text-anchor='middle' " \
+           f"font-size='13' font-weight='bold' fill='#191919'>{_esc(title)}</text>"
+    if sub:
+        text += (f"<text x='{x + w / 2}' y='{y + h / 2 + 14}' text-anchor='middle' font-size='11.5' "
+                 f"fill='#191919'>{_esc(sub)}</text>")
+    return f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='6' fill='{fill}' stroke='{color}' " \
+           f"stroke-width='1.5'/>" + text
+
+
+def _arrow(x1, y1, x2, y2, color=GRAY, marker="arr", dash=""):
+    style = f" stroke-dasharray='{dash}'" if dash else ""
+    return f"<line x1='{x1}' y1='{y1}' x2='{x2}' y2='{y2}' stroke='{color}' stroke-width='1.5'" \
+           f"{style} marker-end='url(#{marker})'/>"
+
+
+def _note(x, y, text, size=11.5, color=GRAY, anchor="start", weight="normal"):
+    return f"<text x='{x}' y='{y}' font-size='{size}' fill='{color}' text-anchor='{anchor}' " \
+           f"font-weight='{weight}'>{_esc(text)}</text>"
+
+
+def _block_parameters(model):
+    """Broj parametara po delu jednog bloka: (LayerNorm, attention, MLP)."""
+    block = model.blocks[0]
+    count = lambda module: sum(p.numel() for p in module.parameters())
+    return count(block.ln1) + count(block.ln2), count(block.attn), count(block.mlp)
+
+
+def architecture_svg(model, tokenizer, prompt, written=""):
+    """Ceo model, odozgo nadole, sa oblikom podataka i brojem parametara za svaki korak.
+
+    Na vrhu je stvarni ulaz (stanje + zadatak + <A>, plus deo traga koji je mreža već
+    napisala, ako je zadat), a na dnu stvarno predviđanje modela za sledeći znak.
+    """
+    import torch
+    config = model.config
+    text = prompt + written
+    ids = tokenizer.encode(text)
+    length = len(ids)
+    model.eval()
+    with torch.no_grad():
+        device = next(model.parameters()).device
+        logits = model(torch.tensor([ids], device=device))[0, -1]
+        probs = torch.softmax(logits.float(), dim=-1).cpu()
+    top = torch.topk(probs, 3)
+    shown = lambda t: "razmak" if t == " " else t
+    best = [(shown(tokenizer.tokens[i]), float(p)) for p, i in zip(top.values, top.indices)]
+
+    ln, attn, mlp = _block_parameters(model)
+    per_block = ln + attn + mlp
+    token_emb = config.vocab_size * config.d_model
+    pos_emb = config.context * config.d_model
+    d, v = config.d_model, config.vocab_size
+    steps = [
+        ("Embedding tokena + pozicije", "znak i mesto → brojevi", f"{length} × {d}",
+         f"{_n(token_emb)} + {_n(pos_emb)}"),
+        (f"Transformer blok × {config.n_layer}", "svaki blok dorađuje znakove", f"{length} × {d}",
+         f"{config.n_layer} × {_n(per_block)} = {_n(config.n_layer * per_block)}"),
+        ("Završni LayerNorm", "stabilizuje brojeve", f"{length} × {d}", _n(2 * d)),
+        ("Izlazni sloj", "vektor → ocena znaka", f"{length} × {v}", "0 (iste težine kao embedding)"),
+        ("Verovatnoće sledećeg znaka", "softmax, zbir 100%", f"{v} (poslednje mesto)", "0"),
+        ("Izbor znaka", "greedy ili uzorak", "1 znak", "0"),
+    ]
+    width, x, w, h, gap = 860, 40, 360, 50, 26
+    title = ("Ulaz: stanje + zadatak + <A> + deo traga koji je mreža već napisala" if written
+             else "Ulaz: stanje + zadatak + <A>")
+    body = [_note(x, 26, title, 12, "#191919", weight="bold"),
+            f"<rect x='{x}' y='36' width='{width - 2 * x}' height='30' rx='5' fill='#f6f8fa' stroke='{GRAY}'/>",
+            f"<text x='{x + 10}' y='56' font-size='12.5' font-family='Menlo, monospace' fill='#191919'>"
+            f"{_esc(prompt)}<tspan fill='{BLUE}' font-weight='bold'>{_esc(written)}</tspan></text>",
+            _note(x + w + 30, 92, "oblik podataka", 12, "#191919", weight="bold"),
+            _note(x + w + 190, 92, "parametara", 12, "#191919", weight="bold"),
+            _arrow(x + w / 2, 66, x + w / 2, 100 - 2)]
+    y = 100
+    for k, (title, sub, shape, params) in enumerate(steps):
+        body.append(_box(x, y, w, h, title, sub))
+        body.append(_note(x + w + 30, y + h / 2 + 4, shape, 12.5, "#191919"))
+        body.append(_note(x + w + 190, y + h / 2 + 4, params, 12.5, "#191919"))
+        if k < len(steps) - 1:
+            body.append(_arrow(x + w / 2, y + h, x + w / 2, y + h + gap - 2))
+        y += h + gap
+    y += 4
+    body.append(_note(x, y + 4, "Predviđanje: koji znak mreža piše sledeći (tri najverovatnija):", 12,
+                      "#191919", weight="bold"))
+    for k, (token, p) in enumerate(best):
+        chosen = " ← izabran (greedy)" if k == 0 else ""
+        body.append(_note(x + 20, y + 26 + k * 20, f"„{token}“  {100 * p:.1f}%{chosen}", 12.5,
+                          BLUE if k == 0 else "#191919", weight="bold" if k == 0 else "normal"))
+    body.append(_note(x, y + 26 + 3 * 20 + 6,
+                      f"Ukupno parametara: {_n(model.num_parameters())}. Oblik „{length} × {d}“ znači: "
+                      f"{length} znakova ulaza, svaki predstavljen sa {d} brojeva.", 11.5))
+    return _svg(width, y + 26 + 3 * 20 + 20, "".join(body))
+
+
+def block_svg(model):
+    """Jedan transformer blok: LayerNorm → attention → + → LayerNorm → MLP → +, sa residual vezama."""
+    config = model.config
+    d, heads, ff = config.d_model, config.n_head, config.d_ff
+    head_dim = d // heads
+    ln, attn, mlp = _block_parameters(model)
+    width, x, w = 860, 150, 330
+    cx = x + w / 2
+    rx = x + w + 60                      # kolona za residual vezu
+    body = []
+    y = 20
+    body.append(_note(cx, y + 12, f"ulaz: svaki znak je vektor od {d} brojeva", 12.5, "#191919", "middle",
+                      "bold"))
+    split1 = y + 30
+    body.append(_arrow(cx, y + 18, cx, split1 + 22))
+    body.append(f"<circle cx='{cx}' cy='{split1}' r='3' fill='{GREEN}'/>")
+    y = split1 + 24
+    body.append(_box(x, y, w, 40, "LayerNorm", "stabilizuje brojeve"))
+    body.append(_note(x + w + 14, y + 25, _n(ln // 2), 12))
+    y += 40
+    body.append(_arrow(cx, y, cx, y + 20))
+    y += 22
+    attn_steps = [
+        f"Q, K, V za svaki znak ({d} → 3 × {d})",
+        f"poređenje Q sa K svih ranijih znakova (÷ √{head_dim})",
+        "maska: gleda se samo ulevo",
+        "softmax: ocene → procenti (zbir 100%)",
+        "mešavina V po tim procentima",
+        f"spajanje {heads} glave ({heads} × {head_dim} → {d})",
+    ]
+    attn_h = 34 + 20 * len(attn_steps)
+    body.append(f"<rect x='{x}' y='{y}' width='{w}' height='{attn_h}' rx='6' fill='{BOX_FILL}' "
+                f"stroke='{BLUE}' stroke-width='1.5'/>")
+    body.append(_note(cx, y + 20, f"Attention ({heads} glave paralelno)", 13, "#191919", "middle", "bold"))
+    for k, step in enumerate(attn_steps):
+        body.append(_note(x + 16, y + 42 + 20 * k, f"{k + 1}. {step}", 12, "#191919"))
+    body.append(_note(x + w + 14, y + attn_h / 2 + 4, _n(attn), 12))
+    body.append(_note(x - 12, y + 42 + 20 * 3, "dropout*", 11, GRAY, "end"))
+    y += attn_h
+    plus1 = y + 26
+    body.append(_arrow(cx, y, cx, plus1 - 12))
+    body.append(f"<circle cx='{cx}' cy='{plus1}' r='11' fill='#ffffff' stroke='{GREEN}' stroke-width='1.8'/>")
+    body.append(_note(cx, plus1 + 5, "+", 16, GREEN, "middle", "bold"))
+    body.append(f"<path d='M {cx} {split1} H {rx} V {plus1} H {cx + 13}' fill='none' stroke='{GREEN}' "
+                f"stroke-width='1.6' marker-end='url(#arrg)'/>")
+    body.append(_note(rx + 8, (split1 + plus1) / 2, "residual: ulaz se", 11.5, GREEN))
+    body.append(_note(rx + 8, (split1 + plus1) / 2 + 15, "dodaje na rezultat", 11.5, GREEN))
+    split2 = plus1 + 11
+    body.append(f"<circle cx='{cx}' cy='{split2 + 10}' r='3' fill='{GREEN}'/>")
+    y = split2 + 30
+    body.append(_arrow(cx, split2, cx, y - 2))
+    body.append(_box(x, y, w, 40, "LayerNorm", "stabilizuje brojeve"))
+    body.append(_note(x + w + 14, y + 25, _n(ln // 2), 12))
+    y += 40
+    body.append(_arrow(cx, y, cx, y + 20))
+    y += 22
+    mlp_steps = [f"{d} → {ff} (linearni sloj)", "GELU (glatka nelinearnost)", f"{ff} → {d} (linearni sloj)"]
+    mlp_h = 34 + 20 * len(mlp_steps)
+    body.append(f"<rect x='{x}' y='{y}' width='{w}' height='{mlp_h}' rx='6' fill='{BOX_FILL}' "
+                f"stroke='{BLUE}' stroke-width='1.5'/>")
+    body.append(_note(cx, y + 20, "MLP (svaki znak posebno)", 13, "#191919", "middle", "bold"))
+    for k, step in enumerate(mlp_steps):
+        body.append(_note(x + 16, y + 42 + 20 * k, step, 12, "#191919"))
+    body.append(_note(x + w + 14, y + mlp_h / 2 + 4, _n(mlp), 12))
+    body.append(_note(x - 12, y + mlp_h - 10, "dropout*", 11, GRAY, "end"))
+    y += mlp_h
+    plus2 = y + 26
+    body.append(_arrow(cx, y, cx, plus2 - 12))
+    body.append(f"<circle cx='{cx}' cy='{plus2}' r='11' fill='#ffffff' stroke='{GREEN}' stroke-width='1.8'/>")
+    body.append(_note(cx, plus2 + 5, "+", 16, GREEN, "middle", "bold"))
+    body.append(f"<path d='M {cx} {split2 + 10} H {rx} V {plus2} H {cx + 13}' fill='none' stroke='{GREEN}' "
+                f"stroke-width='1.6' marker-end='url(#arrg)'/>")
+    body.append(_arrow(cx, plus2 + 11, cx, plus2 + 40))
+    body.append(_note(cx, plus2 + 56, f"izlaz: isti oblik kao ulaz ({d} brojeva po znaku), ide u sledeći blok",
+                      12.5, "#191919", "middle", "bold"))
+    body.append(_note(x + w + 14, 30, "parametara", 12, "#191919", weight="bold"))
+    body.append(_note(20, plus2 + 82, f"Ukupno u bloku: {_n(ln + attn + mlp)} parametara. "
+                      "* dropout radi samo pri treniranju (nasumično isključuje deo veza).", 11.5))
+    return _svg(width, plus2 + 96, "".join(body))
+
+
+def parameter_table(model):
+    """Parametri po delovima, iz model.named_parameters(); zbir mora biti jednak ukupnom broju."""
+    groups = {}
+
+    def add(name, count):
+        groups[name] = groups.get(name, 0) + count
+
+    for name, param in model.named_parameters():
+        n = param.numel()
+        if name.startswith("token_embedding"):
+            add("embedding tokena (iste težine koristi i izlazni sloj)", n)
+        elif name.startswith("position_embedding"):
+            add("embedding pozicije", n)
+        elif name.startswith("blocks."):
+            block = int(name.split(".")[1]) + 1
+            part = name.split(".")[2]
+            label = {"attn": "attention", "mlp": "MLP", "ln1": "LayerNorm", "ln2": "LayerNorm"}[part]
+            add(f"blok {block}: {label}", n)
+        elif name.startswith("ln_final"):
+            add("završni LayerNorm", n)
+        else:
+            add(name, n)
+    total = model.num_parameters()
+    rows = [{"deo": k, "parametara": _n(v), "udeo": f"{100 * v / total:.1f}%"} for k, v in groups.items()]
+    rows.append({"deo": "izlazni sloj (deli težine sa embedding-om tokena)", "parametara": "0",
+                 "udeo": "0.0%"})
+    counted = sum(groups.values())
+    assert counted == total, "zbir delova nije jednak ukupnom broju parametara"
+    rows.append({"deo": "ukupno", "parametara": _n(counted), "udeo": "100.0%"})
+    return pd.DataFrame(rows)
