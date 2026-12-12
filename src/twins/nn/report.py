@@ -251,3 +251,92 @@ def unseen_kinds_table(frame, result):
                      METRIC_NAMES["grade_match"]: pct(part["grade_match"].mean()),
                      METRIC_NAMES["answer_possible"]: pct(part["answer_possible"].mean())})
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------- podela podataka
+
+FLOW_CSS = """
+<style>
+.twins table.flow {border-collapse: separate; margin: 6px 0 10px 0;}
+.twins table.flow td {border: none !important; padding: 2px 6px; vertical-align: middle;
+                      text-align: center !important;}
+.twins .fbox {border: 1.5px solid #257de0; border-radius: 6px; padding: 6px 10px;
+              background: #f3f7fd !important; color: #191919 !important; font-size: 12px;
+              white-space: nowrap; text-align: center;}
+.twins .fbox.used {border-color: #00a888; background: #eefaf6 !important;}
+.twins .arrow {color: #555555 !important; font-size: 16px;}
+</style>
+"""
+
+
+def split_parts(frame, val_fraction=0.05, seed=0):
+    """Trening deo podeljen kao u treningu: (učenje, validacija). Ista funkcija kao u train.py."""
+    from .data import split_train_val
+    return split_train_val(frame, val_fraction, seed)
+
+
+def split_flow_html(frame, tasks_df):
+    """Dijagram: svi zadaci -> trening (učenje / validacija) | test | dijagnostički | FrcSub."""
+    learn, val = split_parts(frame)
+    count = tasks_df["split"].value_counts()
+
+    def box(title, line, used=False):
+        css = "fbox used" if used else "fbox"
+        return f"<div class='{css}'><b>{title}</b><br>{line}</div>"
+
+    total = box("svi zadaci", f"{len(tasks_df)} jedinstvenih")
+    train = box("trening", f"{count['train']} zadataka")
+    learn_box = box("učenje (95%)", f"{learn['task_id'].nunique()} zadataka", used=True)
+    val_box = box("validacija (5%)", f"{val['task_id'].nunique()} zadataka")
+    test_box = box("test", f"{count['test']} zadataka")
+    diag_box = box("dijagnostički", f"{count['diagnostic']} zadataka, neviđeni")
+    frc_box = box("FrcSub 20", f"{count['frcsub']} originalnih zadataka")
+    arrow = "<td class='arrow'>&rarr;</td>"
+    rows = [
+        f"<tr><td rowspan='5'>{total}</td><td rowspan='5' class='arrow'>&rarr;</td>"
+        f"<td rowspan='2'>{train}</td>{arrow}<td>{learn_box}</td></tr>",
+        f"<tr>{arrow}<td>{val_box}</td></tr>",
+        f"<tr><td>{test_box}</td><td></td><td></td></tr>",
+        f"<tr><td>{diag_box}</td><td></td><td></td></tr>",
+        f"<tr><td>{frc_box}</td><td></td><td></td></tr>",
+    ]
+    legend = ("<div class='muted'>Zeleno: na ovome mreža uči. Plavo: služi samo za proveru; "
+              "mreža te zadatke nikad ne vidi u učenju.</div>")
+    return HTML(TABLE_CSS + FLOW_CSS + "<div class='twins'><table class='flow'>" + "".join(rows)
+                + "</table>" + legend + "</div>")
+
+
+def split_table(frame, tasks_df):
+    """Po skupu: jedinstveni zadaci, odgovori (redovi), učenici i za šta služi."""
+    learn, val = split_parts(frame)
+    parts = [
+        ("učenje (trening bez validacije)", learn, "na ovome mreža uči"),
+        ("validacija (5% trening zadataka)", val, "izbor najboljeg modela tokom treninga"),
+        ("test", frame[frame["split"] == "test"], "provera na zadacima koje mreža nije videla"),
+        ("dijagnostički", frame[frame["split"] == "diagnostic"],
+         "čitanje veština blizanca; 32 neviđena zadatka"),
+        ("FrcSub 20", frame[frame["split"] == "frcsub"], "kasnije poređenje sa pravim učenicima"),
+    ]
+    return pd.DataFrame([{"skup": name, "jedinstvenih zadataka": part["task_id"].nunique(),
+                          "odgovora (redova)": len(part), "učenika": part["student_id"].nunique(),
+                          "parova (stanje, zadatak)": len(part.drop_duplicates(["state_id", "task_id"])),
+                          "za šta služi": use} for name, part, use in parts])
+
+
+def family_split_table(frame, hard_families=()):
+    """Po familiji: zadaci u učenju, validaciji i testu, odgovori u učenju, teške familije."""
+    learn, val = split_parts(frame)
+    test = frame[frame["split"] == "test"]
+    families = sorted(set(learn["family"]) | set(val["family"]),
+                      key=lambda f: (not f.startswith("FS"), f))
+    rows = []
+    for family in families:
+        rows.append({
+            "familija": family,
+            "zadataka: učenje": learn.loc[learn["family"] == family, "task_id"].nunique(),
+            "validacija": val.loc[val["family"] == family, "task_id"].nunique(),
+            "test": test.loc[test["family"] == family, "task_id"].nunique(),
+            "odgovora u učenju": int((learn["family"] == family).sum()),
+            "više vežbe": "da" if family in hard_families else "",
+        })
+    return pd.DataFrame(rows)
