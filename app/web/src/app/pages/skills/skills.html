@@ -1,0 +1,27 @@
+<div class="panel">
+  <div>
+    <h1>{{ text.title }}</h1>
+    <p class="muted">{{ text.intro }}</p>
+  </div>
+  <div class="rows">
+    @for (row of rows(); track row.id) {
+      <div class="row">
+        <button type="button" class="head" [class.open]="row.open" [attr.aria-expanded]="row.open" (click)="pick(row.id)">
+          <span class="id">{{ row.id }}</span>
+          <span class="name">{{ row.name }}</span>
+          <span class="level" [style.background]="row.difficulty.color">{{ row.difficulty.name }}</span>
+        </button>
+        @if (row.open) {
+          <dl>
+            <dt>{{ text.example }}</dt>
+            <dd>{{ row.example }}</dd>
+            <dt>{{ text.prerequisites }}</dt>
+            <dd>{{ row.prerequisites }}</dd>
+            <dt>{{ text.missing }}</dt>
+            <dd class="bug">{{ row.missing }}</dd>
+          </dl>
+        }
+      </div>
+    }
+  </div>
+</div>

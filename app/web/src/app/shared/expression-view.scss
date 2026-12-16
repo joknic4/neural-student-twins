@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.86em;
+  line-height: 1.15;
+
+  &.after-open {
+    margin-left: -4px;
+  }
+
+  &.before-close {
+    margin-right: -4px;
+  }
+}
+
+.numerator {
+  padding: 0 3px;
+  border-bottom: 1.5px solid currentColor;
+}

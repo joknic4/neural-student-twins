@@ -1,0 +1,25 @@
+<header>
+  <a class="brand" routerLink="/">{{ text.brand }}</a>
+  <nav>
+    <a routerLink="/stanja" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text.nav.states }}</a>
+    <a routerLink="/vestine" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text.nav.skills }}</a>
+    <a routerLink="/simulacija" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text.nav.simulation }}</a>
+  </nav>
+</header>
+<main>
+  <section class="graph" aria-label="Graf stanja znanja">
+    @if (state.space(); as space) {
+      <app-graph
+        [states]="space.states"
+        [transitions]="space.transitions"
+        [mode]="mode()"
+        [selection]="selection()"
+        [legend]="legend()"
+        (nodeClick)="onNodeClick($event)"
+      />
+    }
+  </section>
+  <section class="panel">
+    <router-outlet />
+  </section>
+</main>

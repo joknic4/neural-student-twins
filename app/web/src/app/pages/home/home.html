@@ -1,0 +1,19 @@
+<div class="home">
+  <div>
+    <h1>{{ text.title }}</h1>
+    <p class="intro">{{ text.intro }}</p>
+  </div>
+  <div class="choices">
+    @for (choice of text.choices; track choice.route) {
+      <a class="choice" [routerLink]="choice.route">
+        <span>
+          <span class="choice-title">{{ choice.title }}</span>
+          <span class="choice-text">{{ choice.text }}</span>
+        </span>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M4 10h12M11 5l5 5-5 5" />
+        </svg>
+      </a>
+    }
+  </div>
+</div>

@@ -1,0 +1,69 @@
+<div class="panel">
+  <div>
+    <h1>{{ title() }}</h1>
+    <p class="muted">{{ text.hint }}</p>
+  </div>
+
+  <div class="task">
+    <label for="task">{{ text.taskLabel }}</label>
+    <form (submit)="submit($event)">
+      <input id="task" autocomplete="off" [value]="state.draft()" (input)="typed($event)" />
+      <button type="submit" class="primary" [disabled]="state.pending()">{{ text.solve }}</button>
+    </form>
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <div class="presets">
+      @for (preset of text.presets; track preset) {
+        <button type="button" class="preset" [class.active]="preset === state.task()" (click)="usePreset(preset)">
+          {{ preset }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (state.simulation(); as simulation) {
+    <div class="result" [class.waiting]="state.pending()" [attr.aria-busy]="state.pending()">
+      @if (simulation.outside_training_range) {
+        <p class="warning">{{ text.outsideRange }}</p>
+      }
+      <div>
+        <h2>{{ text.students }}</h2>
+        <div class="answers">
+          @for (answer of answers(); track $index) {
+            <button
+              type="button"
+              class="answer"
+              [class.correct]="isCorrect(answer)"
+              [class.on]="$index === state.student()"
+              [attr.aria-pressed]="$index === state.student()"
+              [attr.aria-label]="text.studentLabel($index + 1, isCorrect(answer))"
+              (click)="state.student.set($index)"
+            >
+              @if (answer.answer; as value) {
+                <app-expression [expression]="value" />
+              } @else {
+                <span>?</span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (current(); as answer) {
+        <div class="steps">
+          @for (row of steps(); track $index) {
+            <div class="step">
+              <app-expression class="expression" [expression]="row.expression" />
+              <span class="note" [class.wrong]="row.wrong">{{ row.note }}</span>
+            </div>
+          }
+          @if (!answer.explained) {
+            <p class="unexplained">{{ text.notExplained }}</p>
+          }
+          <p class="verdict" [class.correct]="isCorrect(answer)">{{ text.verdict[answer.grade] }}</p>
+        </div>
+      }
+    </div>
+  }
+</div>

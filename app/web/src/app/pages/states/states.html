@@ -1,0 +1,26 @@
+<div class="panel">
+  <div>
+    <h1>{{ title() }}</h1>
+    <p class="muted">{{ text.mastered(owned().length) }}</p>
+  </div>
+  <div class="rows">
+    @for (row of rows(); track row.id) {
+      <div class="row" [class.unknown]="!row.known">
+        <span class="id">{{ row.id }}</span>
+        <span class="name">{{ row.name }}</span>
+        <span class="tag">{{ row.known ? text.knows : text.doesNotKnow }}</span>
+      </div>
+    }
+  </div>
+  @if (next().length) {
+    <div>
+      <h2>{{ text.next }}</h2>
+      <div class="next">
+        @for (item of next(); track item.target) {
+          <button type="button" class="secondary" (click)="learn(item.target)">{{ item.label }}</button>
+        }
+      </div>
+    </div>
+  }
+  <button type="button" class="primary" (click)="simulate()">{{ text.simulate }}</button>
+</div>
